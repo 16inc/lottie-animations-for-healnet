@@ -29,7 +29,7 @@ def frame(f):
         k = f - START[n]
         if k < 0 or k >= c: continue
         if o and k >= c - o:
-            m = CUT[i + 1][0]; j = k - (c - o); a, b = pic(n, k), pic(m, j); y = gust(a, b, j, o) if x == 'leaves' else whip(a, b, j + .5, o, x == 'whip-right'); g = (np.random.default_rng(f).random((H, W, 1), np.float32) - .5) / 255; return (np.clip(enc(y) + g, 0, 1) * 255 + .5).astype(np.uint8)
+            m = CUT[i + 1][0]; j = k - (c - o); a, b = pic(n, k), pic(m, j); y = gust(a, b, j, o) if x == 'leaves' else (lambda e: LIN[a] * (1 - e) + LIN[b] * e)(np.float32(sm((j + .5) / o))) if x == 'melt' else whip(a, b, j + .5, o, x == 'whip-right'); g = (np.random.default_rng(f).random((H, W, 1), np.float32) - .5) / 255; return (np.clip(enc(y) + g, 0, 1) * 255 + .5).astype(np.uint8)
         return pic(n, k)
 if __name__ == '__main__':
     out = sys.argv[1]; a = int(sys.argv[2]) if len(sys.argv) > 2 else 0; b = min(TOTAL, int(sys.argv[3])) if len(sys.argv) > 3 else TOTAL; s = int(sys.argv[4]) if len(sys.argv) > 4 else 1

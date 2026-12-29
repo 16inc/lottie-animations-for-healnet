@@ -37,26 +37,37 @@ def points(M):
 def proj(P, M): q = (P - M[:3, 3]) @ M[:3, :3]; z = -q[..., 2]; z = np.maximum(z, 1e-4); return (W / 2 + q[..., 0] / z * FX - .5).astype(np.float32), (H / 2 - q[..., 1] / z * FX - .5).astype(np.float32), z
 KD = {}
 def key(k):
-    if k not in KD:
-        P = points(KC[k]); d = np.linalg.norm(P - KC[k][:3, 3], axis=-1); j = cv2.dilate(d, np.ones((3, 3))) - cv2.erode(d, np.ones((3, 3))); KD[k] = dict(P=P, ed=np.where(j > .012 * d + .0015, .02, 1).astype(np.float32), sh=exr(f'{K}/{LS}-shade/{k:04d}.exr'), su=exr(f'{K}/{LS}-sunonly/{k:04d}.exr'))
+    if k in KD: KD[k] = KD.pop(k)
+    else:
+        while len(KD) >= 5: KD.pop(next(iter(KD)))
+        P = points(KC[k]); d = np.linalg.norm(P - KC[k][:3, 3], axis=-1); j = cv2.dilate(d, np.ones((7, 7))) - cv2.erode(d, np.ones((7, 7))); KD[k] = dict(P=P, ed=np.where(j > .02 * d + .003, .02, 1).astype(np.float32), sh=exr(f'{K}/{LS}-shade/{k:04d}.exr'), su=exr(f'{K}/{LS}-sunonly/{k:04d}.exr'))
     return KD[k]
 KEY = [k for k in KEY if os.path.exists(f'{K}/{LS}-shade/{k:04d}.exr') and os.path.exists(f'{K}/{LS}-sunonly/{k:04d}.exr')]
+def seen(k, P, D):
+    """light carried over from key k to these points: how much to trust it, shade, sun"""
+    q = key(k); u, v, z = proj(P, KC[k]); ins = ((u > -1) & (u < W) & (v > -1) & (v < H) & (((P - KC[k][:3, 3]) @ KC[k][:3, 2]) < 0)).astype(np.float32); R = cv2.BORDER_REPLICATE; e = np.linalg.norm(cv2.remap(q['P'], u, v, cv2.INTER_NEAREST, borderMode=R) - P, axis=-1) / (.006 * D + .0008)
+    return ins * np.exp(-e * e) * cv2.remap(q['ed'], u, v, cv2.INTER_NEAREST, borderMode=R), cv2.remap(q['sh'], u, v, cv2.INTER_CUBIC, borderMode=R), cv2.remap(q['su'], u, v, cv2.INTER_CUBIC, borderMode=R)
+WALL = {'H': .21}.get(SHOT, 0.0)
 def light(f, P):
-    global KEY
-    if SHOT == 'E': KEY = sorted(KEY, key=lambda k: float(np.linalg.norm(KC[k][:3, 3] - CAM[f][:3, 3])))
     for k in KEY:
         if np.allclose(KC[k], CAM[f], atol=1e-5): q = key(k); return q['sh'], q['su']
-    a = max([k for k in KEY if k <= f] or KEY[:1]); b = min([k for k in KEY if k >= f] or KEY[-1:]); m = (f - a) / max(1, b - a)
-    if SHOT == 'E': y = float(CAM[f][1, 3]); o = sorted(KEY, key=lambda k: KC[k][1, 3]); a = max([k for k in o if KC[k][1, 3] <= y + 1e-6] or o[:1], key=lambda k: KC[k][1, 3]); b = min([k for k in o if KC[k][1, 3] >= y - 1e-6] or o[-1:], key=lambda k: KC[k][1, 3]); m = (y - KC[a][1, 3]) / max(1e-6, KC[b][1, 3] - KC[a][1, 3])
-    D = np.linalg.norm(P - CAM[f][:3, 3], axis=-1); N = np.zeros((H, W, 6), np.float32); w = np.zeros((H, W), np.float32)
-    for k, tw in [(a, 1 - m), (b, m)] + [(k, 0) for k in (KEY if SHOT == 'E' else sorted(KEY, key=lambda k: abs(k - f))) if k not in (a, b)]:
-        if tw == 0 and float((w < 2e-3).mean()) < 2e-4: break
-        q = key(k); u, v, z = proj(P, KC[k]); ins = ((u > 0) & (u < W - 1) & (v > 0) & (v < H - 1) & (((P - KC[k][:3, 3]) @ KC[k][:3, 2]) < 0)).astype(np.float32); e = np.linalg.norm(cv2.remap(q['P'], u, v, cv2.INTER_NEAREST) - P, axis=-1) / (.006 * D + .0008); g = ins * (np.exp(-e * e) * cv2.remap(q['ed'], u, v, cv2.INTER_NEAREST) + 1e-5) * (tw + .003); w += g
-        N += g[..., None] * np.dstack([cv2.remap(q['sh'], u, v, cv2.INTER_CUBIC), cv2.remap(q['su'], u, v, cv2.INTER_CUBIC)])
-    N /= np.maximum(w, 1e-12)[..., None]; hole = (w < 1e-9).astype(np.uint8)
-    for sg in (4, 14, 60):
-        if not hole.any(): break
-        g = cv2.GaussianBlur((1 - hole).astype(np.float32), (0, 0), sg); bl = cv2.GaussianBlur(N * (1 - hole)[..., None], (0, 0), sg) / np.maximum(g, 1e-4)[..., None]; put = (hole > 0) & (g > .02); N[put] = bl[put]; hole[put] = 0
+    if SHOT == 'E': pos = lambda k: float(KC[k][1, 3]); x = float(CAM[f][1, 3])
+    else: pos = lambda k: k; x = f
+    o = sorted(KEY, key=pos); a = ([k for k in o if pos(k) <= x + 1e-6] or o[:1])[-1]; b = ([k for k in o if pos(k) >= x - 1e-6] or o[-1:])[0]; m = (x - pos(a)) / max(1e-6, pos(b) - pos(a)); D = np.linalg.norm(P - CAM[f][:3, 3], axis=-1).astype(np.float32); N = np.zeros((H, W, 6), np.float32); flat = np.abs(P[..., 1] - WALL) < .004; w = np.zeros((H, W), np.float32); best = np.zeros((H, W), np.float32)
+    for k, tw in ((a, 1 - m), (b, m)):
+        g, sh, su = seen(k, P, D); g[flat & (g < .12)] = 0; best = np.maximum(best, g); g = g * (tw + .003); w += g; N[..., :3] += g[..., None] * sh; N[..., 3:] += g[..., None] * su
+    for k in sorted([k for k in KEY if k not in (a, b)], key=lambda k: abs(pos(k) - x)):          # what neither neighbour saw, asked of the other keys, only where needed
+        yy, xx = np.nonzero((w < 2e-3) | (flat & (best < .12))); n = len(yy)
+        if n < 400: break
+        c = 2048; r = -(-n // c); pad = np.minimum(np.arange(r * c), n - 1); yy, xx = yy[pad], xx[pad]; g, sh, su = seen(k, P[yy, xx].reshape(r, c, 3), D[yy, xx].reshape(r, c)); g = g.ravel()[:n]; yy, xx = yy[:n], xx[:n]; g[flat[yy, xx] & (g < .12)] = 0; best[yy, xx] = np.maximum(best[yy, xx], g); g = g * .003; w[yy, xx] += g; N[yy, xx, :3] += g[:, None] * sh.reshape(-1, 3)[:n]; N[yy, xx, 3:] += g[:, None] * su.reshape(-1, 3)[:n]
+    ok = np.where(flat, best > .12, w > 4e-5); N /= np.maximum(w, 1e-12)[..., None]
+    for zone in (flat, ~flat):                                                                      # nobody saw it: borrowed from its own surface, never from the thing in front
+        hole = zone & ~ok
+        if not hole.any(): continue
+        src = (zone & ok).astype(np.float32)
+        for sg in (3, 10, 30, 90):
+            s_ = 1 if sg < 10 else 4; a0 = cv2.resize(src, (W // s_, H // s_), interpolation=cv2.INTER_AREA); n0 = cv2.resize(N * src[..., None], (W // s_, H // s_), interpolation=cv2.INTER_AREA); g = cv2.GaussianBlur(a0, (0, 0), sg / s_); bl = cv2.GaussianBlur(n0, (0, 0), sg / s_); g, bl = (cv2.resize(q, (W, H)) for q in (g, bl)); put = hole & (g > .03); N[put] = bl[put] / g[put][:, None]; hole &= ~put
+            if not hole.any(): break
     return np.maximum(N[..., :3], 0), np.maximum(N[..., 3:], 0)
 s_, a_, b_ = basis(SUN); T0 = {'A': 0, 'P': 23, 'H': 58, 'B': 66, 'E': 82}.get(SHOT, 0)
 def leaves(P, t):
@@ -81,15 +92,15 @@ last = None
 for f in FR:
     fn = f'{OUT}/{f:04d}.jpg'
     if os.path.exists(fn): continue
-    t0 = time.time(); t = f / 60
-    if last is None or not np.array_equal(CAM[last], CAM[f]): P = points(CAM[f]); D = np.linalg.norm(P - CAM[f][:3, 3], axis=-1); sh, su = light(f, P)
+    t0 = time.time(); t = f / 60; tm = []
+    if last is None or not np.array_equal(CAM[last], CAM[f]): P = points(CAM[f]); tm.append(time.time() - t0); D = np.linalg.norm(P - CAM[f][:3, 3], axis=-1); sh, su = light(f, P); tm.append(time.time() - t0)
     last = f; x = sh + su * leaves(P, t)[..., None]; fl = lambda l: 0 if 'flat' not in l else io((t - l['flat'][0]) / (l['flat'][1] - l['flat'][0]), 2); laid = [(l, fl(l), g) for l in C['layers'] if (g := lay(l, f, P, D)) is not None]
     for l, k, (sl, cov, tx) in laid:
         if l['kind'] == 'ink': a = tx[..., 3:].astype(np.float32) / 255 * cov; x[sl] *= 1 - a + a * (.055 + LIN[tx[..., 2::-1]] / np.array([.74, .58, .40], np.float32))
         if l['kind'] == 'art': x[sl] = x[sl] * (1 - cov) + cov * x[sl] * (.012 + 1.06 * LIN[tx[..., 2::-1]])
     y = grade(x, .46).astype(np.float32)
     for l, k, (sl, cov, tx) in laid:
-        if l['kind'] == 'screen': c = tx[..., 2::-1].astype(np.float32) / 255; g = 1 - (1 - c) * (1 - .55 * (1 - k) * y[sl]); y[sl] = y[sl] * (1 - cov) + cov * g
+        if l['kind'] == 'screen': c = tx[..., 2::-1].astype(np.float32) / 255; g = 1 - (1 - c) * (1 - .55 * (1 - k) * np.minimum(y[sl], .13 + .10 * y[sl])); y[sl] = y[sl] * (1 - cov) + cov * g
         if l['kind'] == 'art' and k > 0: y[sl] = y[sl] * (1 - cov * k) + cov * k * tx[..., 2::-1].astype(np.float32) / 255
     A_, B_ = CAM[max(0, f - 1)], CAM[min(len(CAM) - 1, f + 1)]
     if not np.array_equal(A_, B_):
@@ -98,4 +109,4 @@ for f in FR:
             gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); L = lin(y); acc = np.zeros_like(L)
             for i in range(n): k = (i + .5) / n - .5; acc += cv2.remap(L, gx + du * k, gy + dv * k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             y = acc / n; y = np.where(y <= .0031308, y * 12.92, 1.055 * np.maximum(y, 1e-9) ** (1 / 2.4) - .055)
-    d = (np.random.default_rng(f).random((H, W, 1), np.float32) - .5) / 255; cv2.imwrite(fn, (np.clip(y + d, 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 97, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]); print(SHOT, f, round(time.time() - t0, 2), flush=True)
+    d = (np.random.default_rng(f).random((H, W, 1), np.float32) - .5) / 255; cv2.imwrite(fn, (np.clip(y + d, 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 97, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]); print(SHOT, f, round(time.time() - t0, 2), *[round(q, 1) for q in tm], flush=True)

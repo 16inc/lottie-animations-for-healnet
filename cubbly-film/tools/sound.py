@@ -62,12 +62,19 @@ for l in ('H_w1', 'H_i', 'H_a'): scene(l, 'H')
 for l in ('B_w1', 'B_w2', 'B_d'): scene(l, 'B')
 for l in ('E_w', 'E_d'): scene(l, 'E')
 for i in range(8): scene(f'P_l{i}', 'P', round((.30 + i * .72 - .16) * 60) if i else 12)
+# ---- small things that happen inside the screens
+for t in (.62, 1.02, 1.36, 1.52): cue(START['V'] / 60 + t, 'tick', .55)                                        # who is talking
+for t in (2.18, 2.50, 2.96, 3.46): pop(START['V'] / 60 + t, .55, .3)                                            # guesses coming in under the drawing
+T1 = START['G'] / 60 + 8.22
+for t, pn in ((.64, 0), (1.22, .05), (1.87, .1)): play(K_ + 'marimba-bloop-3-188151.mp3', T1 + t, .34, at=.08, z=.35, fo=.2, rate=1 + t * .12, pan=pn)   # players joining
+for t in (.86, 1.10, 1.42, 1.60): play(K_ + 'bubble_pop_1-476367.mp3', T1 + t, .40, at=.07, fo=.02, rate=.9 + t * .2, pan=.55)                           # squads landing
+play(W_ + 'Granular, Button, Select (25).wav', T1 + 1.74, .55, at=.03, z=.4, fo=.2, pan=-.5); swish(T1 + 1.72, .5, -.5)                                  # the round starts
 # ---- the 3D camera: (scene, when it arrives, how long it travels, level, landing?)
 for n, arr, d, g, ld in [('A', 2.05, .75, .9, 0), ('A', 4.25, 1.0, 1.1, 1), ('A', 6.9, 1.05, 1.1, 0), ('H', 1.95, .85, 1, 1), ('H', 3.65, .70, .9, 0), ('H', 5.25, .80, .9, 0), ('H', 6.75, .70, .9, 1), ('B', 3.0, .9, 1, 1), ('B', 6.0, .9, 1, 1), ('E', 1.15, 1.1, 1.1, 1), ('P', 6.56, .95, 1.1, 1), ('P', 8.61, .80, 1.1, 0)]: t = START[n] / 60 + arr; cam(t - d / 2, d, g, turn('cp', [-.3, .3]), t - .06 if ld else None)
 for i in range(1, 8): t = START['P'] / 60 + .30 + i * .72; swish(t - .23, 1.15, .4 * (-1) ** i); play(W_ + 'Granular, Button, Select (25).wav', t - .03, .45, at=.03, z=.35, fo=.2, rate=1 + .04 * i)
 for n, t, g in [('A', .28, .55), ('A', 4.2, 1), ('H', 1.88, .8), ('P', 6.48, .9), ('E', 1.08, .8), ('E', 1.66, 1)]: sub(START[n] / 60 + t, g, 1.6)
 for n, t, d in [('A', 3.8, .9), ('A', 6.45, .9), ('P', 8.25, .9), ('E', 1.44, .5)]: riser(START[n] / 60 + t, .9, d)
-for n, m in [('P', 13), ('H', 13), ('B', 13)]: t = START[n] / 60 + m / 60; cam(t, .43, 1.15, .4, t + .20)
+for n, m in [('H', 13), ('B', 13)]: t = START[n] / 60 + m / 60; cam(t, .43, 1.15, .4, t + .20)
 t = START['R'] / 60 + 20 / 60; play(K_ + 'simple-whoosh-02-433006.mp3', t, .75, at=1.23, a=.45, z=1.95, fi=.2, fo=.5); play(W_ + 'Granular Combo (46).wav', t, .30, at=.91, z=1.6, fi=.3, fo=.5); play(W_ + 'Gradient Wipe SFX — wyx.motion.mp3', t + .1, .42, at=1.09, a=.4, z=1.6, fi=.3, fo=.3)
 # ---- a touch of the same room on everything, then loudness
 ir = R.standard_normal((int(.32 * SR), 2)).astype(np.float32) * np.exp(-np.arange(int(.32 * SR)) / SR / .055)[:, None]; ir[:int(.006 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum(0)); wet = np.stack([fftconvolve(sosfilt(butter(2, [250, 7000], 'bp', fs=SR, output='sos'), (MIX + APP)[:, c]), ir[:, c])[:N] for c in (0, 1)], 1)

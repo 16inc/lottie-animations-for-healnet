@@ -2,7 +2,7 @@
 import os, json, glob
 B = os.environ.get('BUILD', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../build')); L = os.environ.get('LAYERS', B + '/lay'); K = os.environ.get('COMPS', B + '/comp')
 # name, folder, frames used, how it leaves, frames of overlap with the next one
-CUT = [('A', f'{K}/A', 415, None, 0), ('F', f'{L}/F', 453, None, 0), ('V', f'{L}/V', 456, None, 0), ('N', f'{L}/N', 141, 'whip-right', 26), ('P', f'{K}/P', 528, None, 0), ('G', f'{L}/G', 816, None, 0),
+CUT = [('A', f'{K}/A', 415, None, 0), ('F', f'{L}/F', 453, None, 0), ('V', f'{L}/V', 456, None, 0), ('N', f'{L}/N', 141, 'melt', 18), ('P', f'{K}/P', 528, None, 0), ('G', f'{L}/G', 816, None, 0),
        ('C', f'{L}/C', 702, 'whip-down', 26), ('H', f'{K}/H', 450, 'whip-right', 26), ('B', f'{K}/B', 420, 'leaves', 40), ('R', f'{L}/R', 501, None, 0), ('E', f'{K}/E', 234, None, 0)]
 START, f = {}, 0
 for n, d, c, x, o in CUT: START[n] = f; f += c - o
