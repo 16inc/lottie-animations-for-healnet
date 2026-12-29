@@ -1,5 +1,5 @@
 // ── C: the building. Lift doors close over the wall, then it is one ride down, floor by floor ───────────────────────────────────────
-const FLOORS = [['theatre', 117, 'C', 'A whole cinema.', 'Real films, together'], ['sky', 93, '12', 'A sky bar.', 'Pool and mocktails'], ['spa', 87, '8', 'A spa.', 'Floor eight, all quiet'], ['arcade', 93, '4', 'An arcade.', 'Racing, air hockey, high scores'], ['lobby', 99, 'L', 'A café downstairs.', 'Chess, checkers, solitaire'], ['karaoke', 105, 'L', 'Karaoke.', 'Any song. Even duets.'], ['people', 126, 'L', 'Your own character.', 'And a wheel full of emotes']];
+const FLOORS = [['theatre', 117, 'C', 'A whole cinema.', 'Real films, together'], ['sky', 93, '12', 'A sky bar.', 'Pool and mocktails'], ['spa', 87, '8', 'A spa.', 'Floor eight, all quiet'], ['arcade', 93, '4', 'An arcade.', 'Racing, air hockey, high scores'], ['lobby', 99, 'L', 'A grand lobby.', 'A café, chess, checkers, solitaire'], ['karaoke', 105, 'L', 'Karaoke.', 'Any song. Even duets.'], ['people', 126, 'L', 'Your own character.', 'And a wheel full of emotes']];
 // where the cinema's screen stands in the footage: the same camera move the footage was filmed with (cshots.py), so a film can play on it
 const SCREENQ = (i, N = 117) => {
   const e = 1 - Math.pow(1 - clamp(i / (N - 1)), 4), m = (a, b) => a.map((v, k) => mix(v, b[k], e)), eye = m([0, 10.5, 21], [0, 6.9, 11.2]), at = m([0, 3.6, -21], [0, 4.6, -21]), k = 540 / Math.tan(mix(64, 44, e) * Math.PI / 360);
@@ -69,9 +69,9 @@ const CELL = [1780, 1010], TILES = [
   ['Honey.', 'honey', [690, 60, 800], 'l'], ['Coins. Gems.', null, null, 'coins'], ['Connections.', 'set-connections', [560, 190, 750], 't', 0.52], ['Push to talk.', 'set-keybinds', [560, 240, 760], 'r'],
   ['Personal Notes.', 'notes', [760, 280, 460], 'l'], ['Gaming Mode.', 'set-gaming-mode', [560, 245, 760], 't', 0.40], ['Five languages.', 'set-language-time', [560, 186, 760], 't', 0.42], ['Free games.', null, null, 'free']];
 const RPATH = [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11]; const buildR = (root) => {
-  const wall = new Wall(root, 120, -192, -108, 1), cam = new Cam(root), W0 = CELL[0], H0 = CELL[1], at = (i) => [(i % 4) * W0, Math.floor(i / 4) * H0], ST = 0.56, T0 = 0.0; const D = [];
+  const wall = new Wall(root, 120, -192, -108, 1), cam = new Cam(root), W0 = CELL[0], H0 = CELL[1], at = (i) => [(i % 4) * W0, Math.floor(i / 4) * H0], ST = 0.56, T0 = 0.0, HOLD = 0.5; const D = [];   // HOLD: the first one arrives under a gust of leaves, so it stays that much longer
   RPATH.forEach((i, n) => {
-    const [name, src, c, side, ar] = TILES[i], [x, y] = at(i), t0 = T0 + n * ST, tin = n ? t0 - 0.02 : 0.10, k = n ? cam : null; let line, pan;
+    const [name, src, c, side, ar] = TILES[i], [x, y] = at(i), t0 = T0 + n * ST + (n ? HOLD : 0), tin = n ? t0 - 0.02 : 0.10, k = n ? cam : null; let line, pan;
     if (n) cam.key(t0 + 0.14, x, y, 1, 0.36, 3.2); else cam.key(0, x, y, 1);
     if (side === 'r' || side === 'l') { const w = 800, h = w * (ar || 0.80), px = side === 'r' ? x + 40 : x - 840; pan = [px, y - h / 2, w, h]; const words = name.split(' '); words.forEach((s, j) => D.push(new Line(cam.w, s, { x: side === 'r' ? x - 850 : x + 60, y: y - words.length * 88 + j * 176, size: name.length > 9 ? 150 : 176 }).at(tin + 0.02 + j * 0.05))); }
     else if (side === 't') { const w = name.length > 12 && !ar ? 1500 : 1420, h = w * (ar || 0.46); D.push(new Line(cam.w, name, { x, y: y - 440, size: 176, align: 'center' }).at(tin + 0.02)); pan = [x - w / 2, y - 190, w, Math.min(h, 640)]; }
@@ -81,9 +81,9 @@ const RPATH = [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11]; const buildR = (root) => {
     if (side === 'free') [['epic', '#fff', '#121212'], ['steam', '#fff', '#1b2838'], ['gog', '#fff', '#7a2cbf']].forEach(([s, f, b], j) => { const S = 330, m = el(cam.w, `position:absolute;width:${S}px;height:${S}px;border-radius:84px;background:${b};box-shadow:44px 28px 9px rgba(80,55,40,.45);display:flex;align-items:center;justify-content:center;font:900 110px Nunito;color:#fff`, 'mb'); m.innerHTML = s === 'gog' ? 'GOG' : PH('platform-' + s, f, 190); D.push({ draw: (t) => { const e = E.back(seg(t, tin + 0.02 + j * 0.07, 0.42), 1.4); m.style.left = x + (j - 1) * 440 - S / 2 + 'px'; m.style.top = y - 130 + 'px'; m.style.transform = `scale(${clamp(e, 0, 2)})`; } }); });
     CUE(n ? t0 - 0.10 : 0, n % 2 ? 'snap2' : 'snap', 0.85);
   });
-  const TE = T0 + 12 * ST + 0.10, [ax] = at(0); cam.key(TE + 0.78, ax + 1.5 * W0, H0, 1920 / (4 * W0) * 0.965, 0.78, 3.2); CUE(TE, 'pull', 1); return (t) => { const c = cam.draw(t); const q = 1 + 0.42 * (c.z - 0.26) / 0.74, hx = (2304 * q - 1920) / 2 - 8, hy = (1296 * q - 1080) / 2 - 8; wall.draw(t, hx * (1 - c.x / (1.5 * W0)), hy * (1 - c.y / H0), q); D.forEach((d) => d.draw(t)); };
+  const TE = T0 + 12 * ST + HOLD + 0.10, [ax] = at(0); cam.key(TE + 0.78, ax + 1.5 * W0, H0, 1920 / (4 * W0) * 0.965, 0.78, 3.2); CUE(TE, 'pull', 1); return (t) => { const c = cam.draw(t); const q = 1 + 0.42 * (c.z - 0.26) / 0.74, hx = (2304 * q - 1920) / 2 - 8, hy = (1296 * q - 1080) / 2 - 8; wall.draw(t - HOLD, hx * (1 - c.x / (1.5 * W0)), hy * (1 - c.y / H0), q); D.forEach((d) => d.draw(t)); };
 };
-const RDUR = 8.35; scene('R', RDUR, buildR);
+const RDUR = 8.85; scene('R', RDUR, buildR);
 
 // ── E: that wall is the picture on the display; it becomes Cubbly ───────────────────────────────────────────────────────────────────
 scene('E_d', 3.9, (root) => {
