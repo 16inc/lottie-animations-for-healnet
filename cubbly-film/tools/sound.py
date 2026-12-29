@@ -64,7 +64,7 @@ for l in ('E_w', 'E_d'): scene(l, 'E')
 for i in range(8): scene(f'P_l{i}', 'P', round((.30 + i * .72 - .16) * 60) if i else 12)
 # ---- small things that happen inside the screens
 for t in (.62, 1.02, 1.36, 1.52): cue(START['V'] / 60 + t, 'tick', .55)                                        # who is talking
-for t in (2.18, 2.50, 2.96, 3.46): pop(START['V'] / 60 + t, .55, .3)                                            # guesses coming in under the drawing
+for t in (2.10, 2.46, 2.94, 3.44): pop(START['V'] / 60 + t, .55, .3)                                            # guesses coming in under the drawing
 T1 = START['G'] / 60 + 8.22
 for t, pn in ((.64, 0), (1.22, .05), (1.87, .1)): play(K_ + 'marimba-bloop-3-188151.mp3', T1 + t, .34, at=.08, z=.35, fo=.2, rate=1 + t * .12, pan=pn)   # players joining
 for t in (.86, 1.10, 1.42, 1.60): play(K_ + 'bubble_pop_1-476367.mp3', T1 + t, .40, at=.07, fo=.02, rate=.9 + t * .2, pan=.55)                           # squads landing
