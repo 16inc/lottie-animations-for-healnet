@@ -39,7 +39,7 @@ KD = {}
 def key(k):
     if k in KD: KD[k] = KD.pop(k)
     else:
-        while len(KD) >= 5: KD.pop(next(iter(KD)))
+        while len(KD) >= 12: KD.pop(next(iter(KD)))
         P = points(KC[k]); d = np.linalg.norm(P - KC[k][:3, 3], axis=-1); j = cv2.dilate(d, np.ones((7, 7))) - cv2.erode(d, np.ones((7, 7))); KD[k] = dict(P=P, ed=np.where(j > .02 * d + .003, .02, 1).astype(np.float32), sh=exr(f'{K}/{LS}-shade/{k:04d}.exr'), su=exr(f'{K}/{LS}-sunonly/{k:04d}.exr'))
     return KD[k]
 KEY = [k for k in KEY if os.path.exists(f'{K}/{LS}-shade/{k:04d}.exr') and os.path.exists(f'{K}/{LS}-sunonly/{k:04d}.exr')]
