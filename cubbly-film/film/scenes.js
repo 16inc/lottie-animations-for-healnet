@@ -19,7 +19,7 @@ wallLine('A_w2', 'of the internet.', 3.6, 1.86, 3.02, 1980, 420, 250);
 wallLine('A_w3', 'Meet Cubbly.', 6.95, 3.98, 99, 1920, 400, 250);
 
 // ── F: one window on the sunlit wall that keeps becoming the next thing ───────────────────────────────────────────────────────────
-scene('F', 7.6, (root) => {
+scene('F', 7.55, (root) => {
   const wall = new Wall(root, 60), p = new Panel(root, CAP + 'server.png'), im = { s: p.img, g: p.layer(CAP + 'group.png'), d: p.layer(CAP + 'dm.png'), e: p.layer(CAP + 'pick-3.png'), a: p.layer(CAP + 'pick-4.png') };
   const lock = el(p.e, 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:34px;background:#1e1f22;opacity:0;font:800 58px Nunito;color:#f2f3f5;white-space:nowrap'); lock.innerHTML = `<svg width="66" height="74" viewBox="0 0 22 25" fill="none"><path id="sh" d="M5.500 11V7.500a5.500 5.500 0 0 1 11 0V11" stroke="#3ba55c" stroke-width="2.800" stroke-linecap="round"/><rect x="2" y="10.500" width="18" height="13" rx="4" fill="#3ba55c"/></svg><span>End-to-end encrypted</span>`; const sh = lock.querySelector('#sh');
   const full = { x: 0, y: 0, w: 1920, h: 1080, r: 0, z: 0, c: [0, 0, 1600] };
@@ -44,7 +44,7 @@ scene('F', 7.6, (root) => {
 SCENES.F.extra = () => CUE(4.36, 'lock');
 
 // ── V: a call. Tiles, a stream that opens out of one of them, faces, and the three quiet promises ───────────────────────────────────
-scene('V', 7.7, (root) => {
+scene('V', 7.6, (root) => {
   root.style.background = DARK; const bg = el(root, `position:absolute;inset:0;background:${DARK}`), PP = [[2, '#ee8078'], [9, '#1f1f6e'], [10, '#8fc0f5'], [7, '#4a6bf0'], [8, '#f7d560'], [11, '#3cb09a'], [12, '#a78bea'], [5, '#f39c4a']];
   const g = (i) => ({ x: 84 + (i % 4) * 444, y: 372 + Math.floor(i / 4) * 292, w: 420, h: 268, r: 24 }), side = (i) => ({ x: 1500, y: 84 + i * 262, w: 336, h: 238, r: 24 }), vid = (i) => ({ x: 812 + (i % 2) * 524, y: 122 + Math.floor(i / 2) * 430, w: 500, h: 406, r: 34 });
   const T = PP.map(([n, c], i) => { const e = el(bg, `position:absolute;overflow:hidden;background:${DEEP}`, 'mb'), tint = el(e, `position:absolute;inset:0;background:${c}`), a = pic(e, CUB(n), 'left:50%;top:50%'), ring = el(e, 'position:absolute;inset:0;border:6px solid #3ba55c'); return { e, a, ring, tint, n, c }; });
@@ -76,9 +76,9 @@ scene('V', 7.7, (root) => {
 });
 
 // ── N: new today, and the first bot walks into its frame ────────────────────────────────────────────────────────────────────────────
-const PRINT0 = window.PRINT0 || [[360, 200], [1560, 200], [1560, 880], [360, 880]];
+const PRINT0 = [[368.7, 60.6], [1572.7, 27.7], [1579.1, 801.4], [362.9, 792.3]];
 scene('N', 2.35, (root) => {
-  const wall = new Wall(root, 32), a = new Line(root, 'New today.', { x: 960, y: 392, size: 260, align: 'center' }).at(0.02, 0.92), b = new Line(root, 'Bots.', { x: 846, y: 412, size: 230, align: 'right' }).at(1.10, 1.70);
+  const wall = new Wall(root, 26), a = new Line(root, 'New today.', { x: 960, y: 392, size: 260, align: 'center' }).at(0.02, 0.92), b = new Line(root, 'Bots.', { x: 846, y: 412, size: 230, align: 'right' }).at(1.10, 1.70);
   const sh = el(root, 'position:absolute;left:0;top:0;width:734px;height:454px;transform-origin:0 0;background:#5b4434;mix-blend-mode:multiply;opacity:.6;filter:blur(3px)'), f = el(root, 'position:absolute;left:0;top:0;width:734px;height:454px;transform-origin:0 0;background:#f6f1e8;overflow:hidden', 'mb'), art = pic(f, COVER('warden'), 'object-fit:cover'), mk = pic(f, MARK('warden'), 'object-fit:cover'), wood = el(f, 'position:absolute;inset:0;border:17px solid #7a4a28'); CUE(1.20, 'pop', 1); CUE(1.62, 'morph', 1);
   return (t) => {
     wall.draw(t); a.draw(t); b.draw(t); const p = E.back(seg(t, 1.16, 0.40), 1.7), e = E.io(seg(t, 1.56, 0.66), 3.3), S = 230 * clamp(p, 0, 2), cx = 1010, cy = 542, q0 = [[cx - S / 2, cy - S / 2], [cx + S / 2, cy - S / 2], [cx + S / 2, cy + S / 2], [cx - S / 2, cy + S / 2]], q = q0.map((v, i) => [mix(v[0] + 0.01 * i, PRINT0[i][0], e), mix(v[1], PRINT0[i][1], e)]);
@@ -94,7 +94,7 @@ const APPL = [['hum', 'Hum', 'Music for your calls', 60], ['watch', 'Watch Toget
 const ACC = { hum: '#ff5a9d', watch: '#ff4d4d', squiggle: '#ff9f1c', wires: '#8b5cf6', fuse: '#ff5a36', putt: '#22b573', blend: '#14b8c4', punchline: '#ffb703', lofi: '#7a5cff', whiteboard: '#12b886' };
 const GRAD = 'linear-gradient(100deg,#e0218a 0%,#a238e8 48%,#2f62f2 100%)';
 scene('G0', 0.1, (root) => { el(root, `position:absolute;inset:0;background:${GRAD}`); const l = new Line(root, 'And apps.', { x: 960, y: 372, size: 300, color: '#fff', align: 'center', sfx: false }).at(-5); return (t) => l.draw(t); });
-scene('G', 13.0, (root) => {
+scene('G', 13.6, (root) => {
   const bg = el(root, `position:absolute;inset:0;background:${GRAD}`), l0 = new Line(root, 'And apps.', { x: 960, y: 372, size: 300, color: '#fff', align: 'center', sfx: false }).at(-5, 0.20); const T0 = 0.72, ST = 0.74, items = APPL.map(([s, n, d, k], i) => {
     const t0 = T0 + i * ST, ly = el(root, 'position:absolute;inset:0;overflow:hidden;display:none', 'mb'), fill = el(ly, `position:absolute;inset:0;background:${ACC[s]}`), c = new Clip(ly, s, k), sh = el(ly, 'position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(transparent,rgba(14,9,16,.90) 58%,rgba(14,9,16,.97))'), mk = pic(ly, MARK(s === 'hum' ? 'hum' : s), 'border-radius:23%');
     const a = new Line(ly, n, { x: 96, y: 826, size: 148, color: '#fff' }).at(t0 + 0.20), b = new Line(ly, d, { x: 1824, y: 896, size: 46, weight: 500, color: 'rgba(255,255,255,.86)', align: 'right', track: -0.01, gap: 0.025, sfx: false }).at(t0 + 0.30); CUE(t0 - 0.16, 'pop', 0.85); CUE(t0 + 0.02, i % 3 === 1 ? 'slide' : 'open', 0.95); const P = [[960, 540], [1500, 420], [420, 560], [1320, 640], [960, 440], [560, 420], [1440, 520], [960, 600], [480, 480], [1400, 400]][i]; return { t0, ly, c, mk, a, b, P, s, k, sh, fill };

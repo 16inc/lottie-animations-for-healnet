@@ -47,6 +47,6 @@ H1, H2, H3, H4 = ([0.0, -0.34, 0.45], [0.0, 0.21, 0.47]), ([0.0, -0.545, -0.040]
 HH = [(0, *H1, 0, 3), (1.95, *H2, 0.85, 3.2), (3.65, *H3, 0.70, 3.2), (5.25, *H4, 0.80, 3.2), (6.75, *H2, 0.70, 3.2)]
 shot('H', 450, lambda t: seg(t, HH), 50)
 shot('ref', 1, lambda t: (REF_E, REF_T)); shot('low', 1, lambda t: B1, 38); shot('wall9', 1, lambda t: ([0.0, -4.15, 1.56], [0, 0, 1.6])); SHOTS['wall9']['set'] = 'posters'
-KEYS = {'H': [0, 88, 96, 118, 200, 222, 290, 318, 405], 'A': [0, 123, 214, 224, 232, 255, 376, 386, 396, 414], 'B': [0, 70, 150, 160, 180, 330, 341, 360], 'P': [0, 61, 104, 147, 191, 234, 277, 320, 362, 395, 484, 500, 512]}
+KEYS = {'H': [0, 88, 96, 118, 200, 222, 290, 318, 405], 'A': [0, 100, 123, 214, 224, 232, 255, 376, 386, 396, 414], 'B': [0, 70, 150, 160, 180, 330, 341, 360], 'P': [0, 61, 104, 147, 191, 234, 277, 320, 362, 395, 484, 500, 512]}
 SHOTS = {k: v for k, v in SHOTS.items()}
 if __name__ == '__main__': json.dump(SHOTS, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots.json'), 'w')); json.dump(KEYS, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'keys.json'), 'w')); print({k: len(v['cam']) for k, v in SHOTS.items()})
