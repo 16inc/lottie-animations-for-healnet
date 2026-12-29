@@ -10,7 +10,8 @@ def pic(n, f):
     return im
 def whip(a, b, k, o, axis):
     """a and b side by side on one long strip, joined softly; the camera runs from the first to the second"""
-    A, B = LIN[a], LIN[b]; S = W if axis else H; lap = 420 if axis else 300; D = S - lap; g = sm(np.clip(np.arange(lap) / lap, 0, 1)).astype(np.float32); g = g[None, :, None] if axis else g[:, None, None]
+    A, B = LIN[a], LIN[b]; S = W if axis else H; u0 = (k + .5) / o; v = (ease(u0 + .02) - ease(u0 - .02)) / .04 / 3.4   # the two walls melt into one another only while the camera is fast: at rest each stands alone
+    lap = 2 * int((210 if axis else 150) * sm(np.clip(v * 1.5, 0, 1))) + 2; D = S - lap; g = sm(np.clip(np.arange(lap) / lap, 0, 1)).astype(np.float32); g = g[None, :, None] if axis else g[:, None, None]
     st = np.concatenate([A[:, :D], A[:, D:] * (1 - g) + B[:, :lap] * g, B[:, lap:]], 1) if axis else np.concatenate([A[:D], A[D:] * (1 - g) + B[:lap] * g, B[lap:]], 0)
     p0, p1 = [ease((k + s) / o) * D for s in (-.25, .25)]; n = int(np.clip(abs(p1 - p0) / 3, 1, 90)); cs = np.concatenate([np.zeros_like(st[:, :1] if axis else st[:1]), np.cumsum(st.astype(np.float64), 1 if axis else 0)], 1 if axis else 0) if n > 1 else None
     if n == 1:
