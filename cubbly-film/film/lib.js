@@ -81,5 +81,5 @@ window.at = async (t) => { window._draw(t); while (waits.length) await Promise.a
 // how far anything moves while the shutter is open (half a frame) -> how many slices this frame is made of
 window.slices = async (f) => {
   const R = () => [...document.querySelectorAll('.mb')].map((e) => { if (e.style.visibility === 'hidden') return null; const b = e.getBoundingClientRect(); return b.width && b.right > -50 && b.left < W + 50 && b.bottom > -50 && b.top < H + 50 ? [b.left, b.top, b.right, b.bottom] : null; });
-  await window.at(f / FPS); const a = R(); await window.at((f + 0.5) / FPS); const b = R(); let d = 0; a.forEach((p, i) => { if (p && b[i]) for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs(p[k] - b[i][k])); }); return d < 4 ? 1 : clamp(Math.ceil(d / 4.5), 2, 22);
+  await window.at(f / FPS); const a = R(); await window.at((f + 0.5) / FPS); const b = R(); let d = 0; a.forEach((p, i) => { if (p && b[i]) for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs(p[k] - b[i][k])); }); return d < 2.5 ? 1 : clamp(Math.ceil(d / 2), 5, 22);
 };

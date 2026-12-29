@@ -15,7 +15,7 @@ pp = lambda i: (((i % 3) - 1) * .98, (1 - i // 3) * .70 + 1.6); ORDER = [0, 1, 2
 CFG = dict(
     A=lambda: dict(can=dict(seed=3, centre=(-.75, .95), reach=(.85, .6)), off=lambda t: (-.57 * (1 - io((t - 3.25) / 1.0)), 0), two=lambda t: ((.45, 0), 1 - io((t - 3.35) / .8)), layers=[wall('A_w1', -.72, .86, 2600), wall('A_w2', .50, .86, 2600), wall('A_w3', 0, .655, 1200), display('A_d', flat=(6.35, 6.88))]),
     E=lambda: dict(can=dict(seed=3, centre=(-.75, .95), reach=(.85, .6)), layers=[wall('E_w', 0, .655, 1200), display('E_d', flat=(.45, .02))]),
-    B=lambda: dict(can=dict(seed=3, centre=(-.75, .95), reach=(.85, .6)), layers=[wall('B_w1', 1.02, .42, 1500), wall('B_w2', 0, .54, 1800), display('B_d')]),
+    B=lambda: dict(can=dict(seed=3, centre=(-.75, .95), reach=(.85, .6)), layers=[wall('B_w1', 1.30, .42, 1500), wall('B_w2', 0, .54, 1800), display('B_d')]),
     P=lambda: dict(can=dict(seed=3, centre=(-1.2, 2.3), reach=(1.5, 1.0), counts=(30, 40, 30), size=1.3), layers=[plane((*[pp(i)[0], -.0128], pp(i)[1]), .64, .36, f'{COV}/{SLUG[n]}.png', 'art', eps=.003) for n, i in enumerate(ORDER)] + [plane((0, -.0128, 1.6), .64, .36, 'G0', 'art', eps=.003, flat=(7.9, 8.55))] + [wall(f'P_l{n}', pp(i)[0], pp(i)[1] - .322, 1500, start=round((.30 + n * .72 - .16) * 60) if n else 12) for n, i in enumerate(ORDER)]),
     H=lambda: dict(can=dict(seed=5, centre=(-.24, .30), reach=(.34, .24), counts=(12, 16, 12), size=.42, soft=(.006, .012, .024)), layers=[wall('H_w1', 0, .47, 3600, y=.21), phone('iphone', 'H_i'), phone('android', 'H_a')]),
 )
