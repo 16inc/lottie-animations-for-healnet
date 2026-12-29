@@ -37,9 +37,9 @@ def bfn(t):
 shot('B', 420, bfn, 38)
 # P: print to print, a small turn into each, then back until all nine are there, then into the middle one
 import importlib.util
-PX, PZ, D = 0.98, 0.70, 1.18; pos = lambda i: (((i % 3) - 1) * PX, (1 - i // 3) * PZ + 1.6); ORDER = [0, 1, 2, 5, 8, 7, 6, 3]; STEP = 0.72; P = []
+PX, PZ, D = 0.98, 0.70, 1.62; pos = lambda i: (((i % 3) - 1) * PX, (1 - i // 3) * PZ + 1.6); ORDER = [0, 1, 2, 5, 8, 7, 6, 3]; STEP = 0.72; P = []
 for n, i in enumerate(ORDER):
-    x, z = pos(i); s_ = -1 if n % 2 else 1; P.append((0.30 + n * STEP if n else 0, [x + 0.20 * s_, -D, z - 0.09], [x, 0, z - 0.035], 0.46 if n else 0, 3.0))
+    x, z = pos(i); s_ = -1 if n % 2 else 1; P.append((0.30 + n * STEP if n else 0, [x + 0.20 * s_, -D, z - 0.13], [x, 0, z - 0.072], 0.46 if n else 0, 3.0))
 T0 = 0.30 + 8 * STEP; P += [(T0 + 0.50, [0.0, -5.35, 1.52], [0, 0, 1.58], 0.95, 3.0), (T0 + 2.55, [0, -0.64 * 50 / 36 - 0.0128, 1.6], [0, 0, 1.6], 0.80, 3.4)]
 shot('P', int((T0 + 2.75) * 60), lambda t: seg(t, P)); SHOTS['P']['set'] = 'posters'
 # H: words on the wall, down to both hands, in on one phone, across to the other, and back out
