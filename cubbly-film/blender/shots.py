@@ -28,7 +28,7 @@ A = [(0, W1, [W1[0], 0, W1[2]], 0, 3), (2.05, W2, [W2[0], 0, W2[2]], 0.75, 3.2),
 shot('A', 415, lambda t: seg(t, A))
 # E: the end, from the display back out to the same frame
 EE = [(0, FILL_E, SC, 0, 3), (1.15, REF_E, REF_T, 1.1, 3.0)]
-shot('E', 100, lambda t: seg(t, EE))
+shot('E', 234, lambda t: seg(t, EE))
 # B: low across the desk, then in over the keys, then round the display's right side
 B1, B2, B3 = ([-0.86, -0.98, 0.115], [0.10, -0.12, 0.185]), ([0.74, -0.86, 0.40], [0.06, -0.16, 0.235]), ([-0.02, -1.45, 0.52], [0.0, -0.1, 0.27])
 B = [(0, *B1, 0, 3), (3.0, *B2, 0.9, 3.2), (6.0, *B3, 0.9, 3.2)]

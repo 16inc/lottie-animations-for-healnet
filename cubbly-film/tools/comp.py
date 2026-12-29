@@ -4,7 +4,7 @@ then the swaying leaves, the pictures on the screens and prints, the painted typ
 import sys, os, json, math, time, runpy, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); BL = os.path.join(HERE, '../blender'); sys.path.insert(0, BL); from light import exr, Canopy, basis, grade
 T = os.environ.get('LAYERS', os.path.join(HERE, '../build')); K = os.environ.get('KEYS', os.path.join(HERE, '../build/keys')); SHOT, OUT = sys.argv[1], sys.argv[2]; FR = range(int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]) if len(sys.argv) > 5 else 1); W, H = 1920, 1080
-S = json.load(open(f'{BL}/shots.json'))[SHOT]; KEY = json.load(open(f'{BL}/keys.json'))[SHOT]; CAM = [np.array(c['m'], np.float32) for c in S['cam']]; FX = W * S['lens'] / 36; SUN = S['sun']; cv2.setNumThreads(2)
+S = json.load(open(f'{BL}/shots.json'))[SHOT]; LS = 'A' if SHOT == 'E' else SHOT; KEY = [k for k in json.load(open(f'{BL}/keys.json'))[LS] if SHOT != 'E' or k >= 255]; mats = lambda n: [np.array(c['m'], np.float32) for c in json.load(open(f'{BL}/shots.json'))[n]['cam']]; CAM = mats(SHOT); KC = mats(LS); FX = W * S['lens'] / 36; SUN = S['sun']; cv2.setNumThreads(2)
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((np.maximum(c, 0) + .055) / 1.055) ** 2.4).astype(np.float32); LIN = lin(np.arange(256, dtype=np.float32) / 255); io = lambda x, p=3.0: (lambda x: x ** p / (x ** p + (1 - x) ** p))(min(1, max(0, x)))
 # ---- what is laid onto what
 def plane(o, w, h, src, kind, ex=(1, 0, 0), ez=(0, 0, 1), start=0, eps=0.003, r=0.0, **kw): return dict(o=np.array(o, np.float32), w=w, h=h, src=src, kind=kind, ex=np.array(ex, np.float32), ez=np.array(ez, np.float32), start=start, eps=eps, r=r, **kw)
@@ -15,7 +15,7 @@ pp = lambda i: (((i % 3) - 1) * .98, (1 - i // 3) * .70 + 1.6); ORDER = [0, 1, 2
 CFG = dict(
     A=lambda: dict(can=dict(seed=3, centre=(-.75, .95), reach=(.85, .6)), off=lambda t: (-.57 * (1 - io((t - 3.25) / 1.0)), 0), two=lambda t: ((.45, 0), 1 - io((t - 3.35) / .8)), layers=[wall('A_w1', -.72, .86, 2600), wall('A_w2', .50, .86, 2600), wall('A_w3', 0, .655, 1200), display('A_d', flat=(6.35, 6.88))]),
     E=lambda: dict(can=dict(seed=3, centre=(-.75, .95), reach=(.85, .6)), layers=[wall('E_w', 0, .655, 1200), display('E_d', flat=(.45, .02))]),
-    B=lambda: dict(can=dict(seed=3, centre=(-.75, .95), reach=(.85, .6)), layers=[wall('B_w1', .62, .40, 1500), wall('B_w2', 0, .655, 1200), display('B_d')]),
+    B=lambda: dict(can=dict(seed=3, centre=(-.75, .95), reach=(.85, .6)), layers=[wall('B_w1', 1.02, .42, 1500), wall('B_w2', 0, .54, 1800), display('B_d')]),
     P=lambda: dict(can=dict(seed=3, centre=(-1.2, 2.3), reach=(1.5, 1.0), counts=(30, 40, 30), size=1.3), layers=[plane((*[pp(i)[0], -.0128], pp(i)[1]), .64, .36, f'{COV}/{SLUG[n]}.png', 'art', eps=.003) for n, i in enumerate(ORDER)] + [plane((0, -.0128, 1.6), .64, .36, 'G0', 'art', eps=.003, flat=(7.9, 8.55))] + [wall(f'P_l{n}', pp(i)[0], pp(i)[1] - .322, 1500, start=round((.30 + n * .72 - .16) * 60) if n else 12) for n, i in enumerate(ORDER)]),
     H=lambda: dict(can=dict(seed=5, centre=(-.24, .30), reach=(.34, .24), counts=(12, 16, 12), size=.42, soft=(.006, .012, .024)), layers=[wall('H_w1', 0, .47, 3600, y=.21), phone('iphone', 'H_i'), phone('android', 'H_a')]),
 )
@@ -30,7 +30,7 @@ def pic(l, f):
     if l.get('_p') != p: l['_p'] = p; l['_t'] = cv2.imread(p, cv2.IMREAD_UNCHANGED); l['_m'] = {}
     return l['_t']
 # ---- geometry
-os.makedirs(OUT, exist_ok=True); sys.argv = (['hands.py', 'depth', '/dev/shm/x', str(W), str(H), '1'] if SHOT == 'H' else ['desk.py', SHOT, 'depth', '/dev/shm/x', str(W), str(H), '1']); G = runpy.run_path(f'{BL}/{sys.argv[0]}'); import bpy; from mathutils import Matrix
+os.makedirs(OUT, exist_ok=True); sys.argv = (['hands.py', 'depth', '/dev/shm/x', str(W), str(H), '1'] if SHOT == 'H' else ['desk.py', LS, 'depth', '/dev/shm/x', str(W), str(H), '1']); G = runpy.run_path(f'{BL}/{sys.argv[0]}'); import bpy; from mathutils import Matrix
 sc, cam = G['sc'], G['cam']; sc.render.threads_mode = 'FIXED'; sc.render.threads = 3; TMP = f'/dev/shm/pos_{SHOT}_{os.getpid()}.exr'
 def points(M):
     cam.matrix_world = Matrix([list(map(float, r)) for r in M]); sc.render.filepath = TMP; bpy.ops.render.render(write_still=True); return exr(TMP)
@@ -38,16 +38,20 @@ def proj(P, M): q = (P - M[:3, 3]) @ M[:3, :3]; z = -q[..., 2]; z = np.maximum(z
 KD = {}
 def key(k):
     if k not in KD:
-        P = points(CAM[k]); d = np.linalg.norm(P - CAM[k][:3, 3], axis=-1); j = cv2.dilate(d, np.ones((3, 3))) - cv2.erode(d, np.ones((3, 3))); KD[k] = dict(P=P, ed=np.where(j > .012 * d + .0015, .02, 1).astype(np.float32), sh=exr(f'{K}/{SHOT}-shade/{k:04d}.exr'), su=exr(f'{K}/{SHOT}-sunonly/{k:04d}.exr'))
+        P = points(KC[k]); d = np.linalg.norm(P - KC[k][:3, 3], axis=-1); j = cv2.dilate(d, np.ones((3, 3))) - cv2.erode(d, np.ones((3, 3))); KD[k] = dict(P=P, ed=np.where(j > .012 * d + .0015, .02, 1).astype(np.float32), sh=exr(f'{K}/{LS}-shade/{k:04d}.exr'), su=exr(f'{K}/{LS}-sunonly/{k:04d}.exr'))
     return KD[k]
-KEY = [k for k in KEY if os.path.exists(f'{K}/{SHOT}-shade/{k:04d}.exr') and os.path.exists(f'{K}/{SHOT}-sunonly/{k:04d}.exr')]
+KEY = [k for k in KEY if os.path.exists(f'{K}/{LS}-shade/{k:04d}.exr') and os.path.exists(f'{K}/{LS}-sunonly/{k:04d}.exr')]
 def light(f, P):
+    global KEY
+    if SHOT == 'E': KEY = sorted(KEY, key=lambda k: float(np.linalg.norm(KC[k][:3, 3] - CAM[f][:3, 3])))
     for k in KEY:
-        if np.array_equal(CAM[k], CAM[f]): q = key(k); return q['sh'], q['su']
-    a = max([k for k in KEY if k <= f] or KEY[:1]); b = min([k for k in KEY if k >= f] or KEY[-1:]); m = (f - a) / max(1, b - a); D = np.linalg.norm(P - CAM[f][:3, 3], axis=-1); N = np.zeros((H, W, 6), np.float32); w = np.zeros((H, W), np.float32)
-    for k, tw in [(a, 1 - m), (b, m)] + [(k, 0) for k in sorted(KEY, key=lambda k: abs(k - f)) if k not in (a, b)]:
+        if np.allclose(KC[k], CAM[f], atol=1e-5): q = key(k); return q['sh'], q['su']
+    a = max([k for k in KEY if k <= f] or KEY[:1]); b = min([k for k in KEY if k >= f] or KEY[-1:]); m = (f - a) / max(1, b - a)
+    if SHOT == 'E': y = float(CAM[f][1, 3]); o = sorted(KEY, key=lambda k: KC[k][1, 3]); a = max([k for k in o if KC[k][1, 3] <= y + 1e-6] or o[:1], key=lambda k: KC[k][1, 3]); b = min([k for k in o if KC[k][1, 3] >= y - 1e-6] or o[-1:], key=lambda k: KC[k][1, 3]); m = (y - KC[a][1, 3]) / max(1e-6, KC[b][1, 3] - KC[a][1, 3])
+    D = np.linalg.norm(P - CAM[f][:3, 3], axis=-1); N = np.zeros((H, W, 6), np.float32); w = np.zeros((H, W), np.float32)
+    for k, tw in [(a, 1 - m), (b, m)] + [(k, 0) for k in (KEY if SHOT == 'E' else sorted(KEY, key=lambda k: abs(k - f))) if k not in (a, b)]:
         if tw == 0 and float((w < 2e-3).mean()) < 2e-4: break
-        q = key(k); u, v, z = proj(P, CAM[k]); ins = ((u > 0) & (u < W - 1) & (v > 0) & (v < H - 1) & (((P - CAM[k][:3, 3]) @ CAM[k][:3, 2]) < 0)).astype(np.float32); e = np.linalg.norm(cv2.remap(q['P'], u, v, cv2.INTER_NEAREST) - P, axis=-1) / (.006 * D + .0008); g = ins * (np.exp(-e * e) * cv2.remap(q['ed'], u, v, cv2.INTER_NEAREST) + 1e-5) * (tw + .003); w += g
+        q = key(k); u, v, z = proj(P, KC[k]); ins = ((u > 0) & (u < W - 1) & (v > 0) & (v < H - 1) & (((P - KC[k][:3, 3]) @ KC[k][:3, 2]) < 0)).astype(np.float32); e = np.linalg.norm(cv2.remap(q['P'], u, v, cv2.INTER_NEAREST) - P, axis=-1) / (.006 * D + .0008); g = ins * (np.exp(-e * e) * cv2.remap(q['ed'], u, v, cv2.INTER_NEAREST) + 1e-5) * (tw + .003); w += g
         N += g[..., None] * np.dstack([cv2.remap(q['sh'], u, v, cv2.INTER_CUBIC), cv2.remap(q['su'], u, v, cv2.INTER_CUBIC)])
     N /= np.maximum(w, 1e-12)[..., None]; hole = (w < 1e-9).astype(np.uint8)
     for sg in (4, 14, 60):

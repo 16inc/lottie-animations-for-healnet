@@ -19,7 +19,7 @@ wallLine('A_w2', 'of the internet.', 3.6, 1.86, 3.02, 1980, 420, 250);
 wallLine('A_w3', 'Meet Cubbly.', 6.95, 3.98, 99, 1920, 400, 250);
 
 // ── F: one window on the sunlit wall that keeps becoming the next thing ───────────────────────────────────────────────────────────
-scene('F', 7.55, (root) => {
+scene('F', 7.55, (root) => { CUE(4.36, 'lock');
   const wall = new Wall(root, 60), p = new Panel(root, CAP + 'server.png'), im = { s: p.img, g: p.layer(CAP + 'group.png'), d: p.layer(CAP + 'dm.png'), e: p.layer(CAP + 'pick-3.png'), a: p.layer(CAP + 'pick-4.png') };
   const lock = el(p.e, 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:34px;background:#1e1f22;opacity:0;font:800 58px Nunito;color:#f2f3f5;white-space:nowrap'); lock.innerHTML = `<svg width="66" height="74" viewBox="0 0 22 25" fill="none"><path id="sh" d="M5.500 11V7.500a5.500 5.500 0 0 1 11 0V11" stroke="#3ba55c" stroke-width="2.800" stroke-linecap="round"/><rect x="2" y="10.500" width="18" height="13" rx="4" fill="#3ba55c"/></svg><span>End-to-end encrypted</span>`; const sh = lock.querySelector('#sh');
   const full = { x: 0, y: 0, w: 1920, h: 1080, r: 0, z: 0, c: [0, 0, 1600] };
@@ -41,14 +41,13 @@ scene('F', 7.55, (root) => {
     lock.style.zIndex = 3; lock.style.opacity = src === 'l' ? mixk : prev === 'l' ? 1 - mixk : 0; const cl = E.back(seg(t, 4.30, 0.34), 2.4); sh.setAttribute('transform', `translate(0 ${-2.6 * (1 - cl)})`); B.forEach((q) => q.L.forEach((l) => l.draw(t)));
   };
 });
-SCENES.F.extra = () => CUE(4.36, 'lock');
 
 // ── V: a call. Tiles, a stream that opens out of one of them, faces, and the three quiet promises ───────────────────────────────────
 scene('V', 7.6, (root) => {
   root.style.background = DARK; const bg = el(root, `position:absolute;inset:0;background:${DARK}`), PP = [[2, '#ee8078'], [9, '#1f1f6e'], [10, '#8fc0f5'], [7, '#4a6bf0'], [8, '#f7d560'], [11, '#3cb09a'], [12, '#a78bea'], [5, '#f39c4a']];
   const g = (i) => ({ x: 84 + (i % 4) * 444, y: 372 + Math.floor(i / 4) * 292, w: 420, h: 268, r: 24 }), side = (i) => ({ x: 1500, y: 84 + i * 262, w: 336, h: 238, r: 24 }), vid = (i) => ({ x: 812 + (i % 2) * 524, y: 122 + Math.floor(i / 2) * 430, w: 500, h: 406, r: 34 });
   const T = PP.map(([n, c], i) => { const e = el(bg, `position:absolute;overflow:hidden;background:${DEEP}`, 'mb'), tint = el(e, `position:absolute;inset:0;background:${c}`), a = pic(e, CUB(n), 'left:50%;top:50%'), ring = el(e, 'position:absolute;inset:0;border:6px solid #3ba55c'); return { e, a, ring, tint, n, c }; });
-  const talk = [[1, 0.55, 1.0], [4, 0.95, 1.5], [3, 1.3, 9], [6, 1.45, 1.9]], stream = new Clip(T[3].e, 'puttlong', 130, 'transform:scale(1.30) translateY(-2.2%);'), live = el(T[3].e, 'position:absolute;left:26px;top:26px;padding:7px 18px;border-radius:12px;background:#ed4245;color:#fff;font:900 26px Nunito;letter-spacing:.02em'); live.textContent = 'LIVE';
+  const talk = [[1, 0.55, 1.0], [4, 0.95, 1.5], [3, 1.3, 9], [6, 1.45, 1.9]], stream = new Clip(T[3].e, 'cat', 130), live = el(T[3].e, 'position:absolute;left:26px;top:26px;padding:7px 18px;border-radius:12px;background:#ed4245;color:#fff;font:900 26px Nunito;letter-spacing:.02em'); live.textContent = 'LIVE';
   const waves = el(root, 'position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none'), arcs = [-1, 1].flatMap((d) => [0, 1, 2].map((i) => ({ d, i, e: el(waves, `position:absolute;border:7px solid #fff;border-radius:50%;width:${70 + i * 64}px;height:${70 + i * 64}px;clip-path:inset(18% ${d > 0 ? '0 18% 72%' : '72% 18% 0'})`) })));
   const L = [new Line(root, 'Voice calls.', { x: 84, y: 130, size: 160, color: '#fff' }).at(0.10, 1.66), new Line(root, 'Screen share,', { x: 84, y: 896, size: 122, color: '#fff' }).at(2.05, 3.42), new Line(root, 'in stereo.', { x: 868, y: 896, size: 122, color: '#a7adb8' }).at(2.50, 3.44), new Line(root, 'Video', { x: 84, y: 360, size: 184, color: '#fff' }).at(3.78, 4.72), new Line(root, 'calls.', { x: 84, y: 545, size: 184, color: '#fff' }).at(3.88, 4.75)];
   [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => CUE(0.16 + i * 0.05, 'pop', 0.7)); CUE(0.1, 'app:join-call', 0.8); CUE(1.78, 'morph'); CUE(1.98, 'app:screenshare-start', 0.8); CUE(3.52, 'morph'); CUE(3.62, 'app:camera-on', 0.7); CUE(4.80, 'whoosh', 0.7);

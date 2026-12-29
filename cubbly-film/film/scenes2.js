@@ -55,7 +55,7 @@ scene('B_w2', 7.0, (root) => { const a = new Line(root, 'Make it yours.', { x: 9
 
 // ── R: everything else, on one wall. The camera snaps from one to the next, then steps back until all of it is there ────────────────
 const CELL = [1780, 1010], TILES = [
-  ['Moments.', 'moments', [370, 108, 870], 'r'], ['Profiles.', 'profile', [990, 244, 380], 'l', 1.06], ['Discovery.', 'disc', [352, 58, 1216], 'r'], ['A whole shop.', 'shop', [388, 60, 1200], 't'],
+  ['Moments.', 'moments', [370, 108, 870], 'r'], ['Profiles.', 'profile', [990, 244, 380], 'l', 1.06], ['Discovery.', 'disc', [352, 58, 1216], 'r', 0.53], ['A whole shop.', 'shop', [388, 60, 1200], 't'],
   ['Honey.', 'honey', [690, 60, 800], 'l'], ['Coins. Gems.', null, null, 'coins'], ['Connections.', 'set-connections', [560, 190, 750], 't', 0.52], ['Push to talk.', 'set-keybinds', [560, 240, 760], 'r'],
   ['Personal Notes.', 'notes', [760, 280, 460], 'l'], ['Gaming Mode.', 'set-gaming-mode', [560, 245, 760], 't', 0.40], ['Five languages.', 'set-language-time', [560, 186, 760], 't', 0.42], ['Free games.', null, null, 'free']];
 const RPATH = [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11]; const buildR = (root) => {
@@ -78,6 +78,6 @@ const RDUR = 8.35; scene('R', RDUR, buildR);
 // ── E: that wall is the picture on the display; it becomes Cubbly ───────────────────────────────────────────────────────────────────
 scene('E_d', 3.9, (root) => {
   const n = cues.length, r = el(root, 'position:absolute;inset:0;overflow:hidden'), d = buildR(r); cues.length = n; const b = el(root, `position:absolute;inset:0;background:${BROWN}`), bear = pic(root, A + 'app/cubbly-bear.png', 'width:330px'), wm = el(root, 'position:absolute;overflow:hidden;left:640px;top:560px;width:640px;height:260px'), wi = pic(wm, A + 'app/cubbly-wordmark-white.webp', 'width:640px;left:0;top:0'); CUE(1.12, 'morph', 1); CUE(1.42, 'pop', 0.8); CUE(1.62, 'word', 1);
-  return (t) => { d(RDUR + Math.min(t, 0)); const e = E.io(seg(t, 1.02, 0.56), 2.8); b.style.clipPath = `circle(${e * 1160}px at 960px 540px)`; b.style.display = e <= 0 ? 'none' : ''; const k = E.spring(seg(t, 1.34, 0.95)); bear.style.left = '795px'; bear.style.top = 246 + (1 - k) * 900 + 'px'; bear.style.display = t < 1.34 ? 'none' : ''; wi.style.transform = `translateY(${(1 - E.out(seg(t, 1.60, 0.55), 4.4)) * 110}%)`; };
+  return (t) => { d(RDUR + Math.min(t, 0)); const e = E.io(seg(t, 1.02, 0.56), 2.8); b.style.clipPath = `circle(${e * 1160}px at 960px 540px)`; b.style.display = e <= 0 ? 'none' : ''; const k = E.spring(seg(t, 1.34, 0.95)); bear.style.left = '795px'; bear.style.top = 246 - (1 - k) * 760 + 'px'; bear.style.transformOrigin = '50% 0'; bear.style.transform = `rotate(${7 * Math.sin((t - 1.34) * 9.5) * Math.exp(-(t - 1.34) * 2.6)}deg)`; bear.style.display = t < 1.34 ? 'none' : ''; wi.style.transform = `translateY(${(1 - E.out(seg(t, 1.60, 0.55), 4.4)) * 110}%)`; };
 });
 scene('E_w', 3.9, (root) => { const a = new Line(root, 'cubbly.app', { x: 960, y: 60, size: 250, align: 'center' }).at(1.86, 99); return (t) => a.draw(t); }, { w: 1920, h: 400, clear: true });
