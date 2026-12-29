@@ -1,0 +1,8 @@
+# this repository is public: licensed sounds and fonts, Cubbly's own screens and big renders stay out of it
+cubbly-film/sounds/
+cubbly-film/fonts/
+cubbly-film/assets/
+cubbly-film/build/
+cubbly-film/out/
+__pycache__/
+*.pyc
