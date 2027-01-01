@@ -1,6 +1,6 @@
 """python3 comp.py <misty|waddle> still <t,t,...> <outdir>      |      python3 comp.py <site> film <from> <to> <out.mkv>"""
 import sys, os, math, subprocess, numpy as np, cv2; cv2.setNumThreads(1)
-P = '/tmp/claude-0/s/795634908458/scratchpad/db/'; R = os.environ.get('SETDIR', P + 'r/set/'); W, H = 1600, 1200; SITE = sys.argv[1]; sys.path.insert(0, P + 'comp'); E = __import__('edit_' + SITE)
+P = '/tmp/claude-0/s/795634908458/scratchpad/db/'; R = os.environ.get('SETDIR', P + 'r/set/'); W, H = int(os.environ.get('PW', 1600)), int(os.environ.get('PW', 1600)) * 3 // 4; SITE = sys.argv[1]; sys.path.insert(0, P + 'comp'); E = __import__('edit_' + SITE)
 LUT = ((np.arange(256) / 255.) ** 2.2).astype(np.float32); lin = lambda im: LUT[im]; hexl = lambda h: (np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255) ** 2.2
 io = lambda x, p: (lambda x: x ** p / (x ** p + (1 - x) ** p))(min(1., max(0., x))); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1., max(0., (x - a) / (b - a))))
 class Set:
@@ -15,11 +15,19 @@ def theset(n):
     return SETS[n]
 ch = lin(cv2.imread(P + f'chrome/{SITE}.png')[..., ::-1]); hole = cv2.GaussianBlur((cv2.imread(P + f'chrome/{SITE}.png').max(-1) < 3).astype(np.float32), (0, 0), .6); hole[:100] = 0; hole[:, :100] = 0; hole = hole[100:1135, 104:1944, None]
 PL = (LUT ** E.PUNCH * E.PGAIN).astype(np.float32)
-def page(f): return PL[cv2.resize(cv2.imread(P + f'r/{SITE}/{f:04d}.jpg'), (1840, 1035), interpolation=cv2.INTER_AREA)[..., ::-1]]
+def page(f): return PL[cv2.resize(cv2.imread(P + (f'r/{SITE}/{f:04d}.jpg' if f < 10000 else f'r/{SITE}_b/{f - 10000:04d}.jpg')), (1840, 1035), interpolation=cv2.INTER_AREA)[..., ::-1]]
+_y, _x = np.mgrid[0:1035, 0:1840].astype(np.float32); BREATH = (1.15 - .55 * np.sqrt(((_x - 920) / 1000) ** 2 + ((_y - 560) / 640) ** 2)); _n = cv2.GaussianBlur(cv2.resize(np.random.default_rng(5).normal(0, 1, (26, 46)).astype(np.float32), (1840, 1035), interpolation=cv2.INTER_CUBIC), (0, 0), 20); BREATH = BREATH + .10 * _n / _n.std(); MIST = hexl('#DCEBF8')
+_R = np.sqrt((_x - 925) ** 2 + ((_y - 470) * 1.1) ** 2) / 1040
 def desk(u):
     im = None
     for f, k in E.pages(u):
         if k > 0: g = page(f); im = g * k if im is None else im + g * k
+    q = E.burst(u % E.LEN) if hasattr(E, 'burst') else None
+    if q:
+        A, B = page(q[0]), page(q[1]); R = q[2] * 1.80; rr = _R * (1 + .16 * _n / _n.std()) ; m = np.clip((R - rr) / .16, 0, 1); m = (m * m * (3 - 2 * m))[..., None]; h = np.clip((R + .10 - rr) / .30, 0, 1)[..., None] ** 2 * .75 * (1 - q[2] ** 4)
+        im = A * (1 - m) + B * m; im = im * (1 - h) + np.float32([.97, .985, 1.]) * h
+    a = E.fog(u) if hasattr(E, 'fog') else 0
+    if a > .002: a_ = BREATH * a * 1.6; a_ = np.clip(a_, 0, 1)[..., None]; lo = cv2.resize(im, (460, 259), interpolation=cv2.INTER_AREA); lo = cv2.GaussianBlur(lo, (0, 0), 9); im = im * (1 - a_) + (cv2.resize(lo, (1840, 1035), interpolation=cv2.INTER_LINEAR) * .30 + MIST * .70) * a_
     d = ch.copy(); d[100:1135, 104:1944] = d[100:1135, 104:1944] * (1 - hole) + im * hole; return d
 SQ = np.float32([[0, 0], [2048, 0], [2048, 1152], [0, 1152]])
 def view(s, v):                                     # v = (centre x, centre y, zoom) in the set's own 0..1 picture
@@ -40,7 +48,7 @@ if E.CLOUDS:
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; SKY = [hexl(c) for c in E.SKY]; sky = np.where(yy < .5, SKY[0] + (SKY[1] - SKY[0]) * (yy / .5), SKY[1] + (SKY[2] - SKY[1]) * ((yy - .5) / .5)) * np.ones((H, W, 1), np.float32)
 def one(cam, v, D, u):
     s = theset(cam); M = view(s, v); lo = v[2] * W / s.w < .8; k0, b, a, ms, mf = s.L[1 if lo else 0]; X = warp(b, M, k0); al = warp(a, M, k0)[..., None]; cz = np.stack([D[j * 384:(j + 1) * 384, i * 512:(i + 1) * 512].mean((0, 1)) for j in range(3) for i in range(4)]) * E.GLOW
-    X = X + warp(np.einsum('zhwc,zc->hwc', s.Z, cz.astype(np.float32), optimize=True), M, .5); avg = cz.mean(0)
+    X = X + warp(np.einsum('zhwc,zc->hwc', s.Z, cz.astype(np.float32), optimize=True), M, .5) * (1 - .98 * warp(ms, M, k0)[..., None]); avg = cz.mean(0)
     HM = M @ cv2.getPerspectiveTransform(SQ, s.q); wd = np.linalg.norm(cv2.perspectiveTransform(SQ[None, :2], HM)[0, 1] - cv2.perspectiveTransform(SQ[None, :2], HM)[0, 0]); src = D
     if wd < 1150: src = cv2.resize(D, (1024, 576), interpolation=cv2.INTER_AREA); HM = HM @ np.diag([2., 2., 1.])
     scr = cv2.warpPerspective(src, HM.astype(np.float64), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); m = warp(ms, M, k0)[..., None]; X = X + scr * m * E.SCREEN

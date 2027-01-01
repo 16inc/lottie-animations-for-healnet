@@ -25,8 +25,9 @@ import ctypes
 lib = ctypes.CDLL([os.path.join(r, x) for r, _, fs in os.walk('/tmp/claude-0/s/795634908458/scratchpad/dl2/oi') for x in fs if x.startswith('libOpenImageDenoise')][0]); fn = lib.oidnSetFilter1b; fn.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_bool]; fn.restype = None; oidn.RawFunctions.oidnSetFilter1b = fn
 for n in sys.argv[1:]:
     L = layers(R + n + '.exr'); key = lambda s: next((k for k in L if k.endswith(s)), None); L = {k.replace('Normal.X', 'Normal'): v for k, v in L.items()}; al, no = rgb(L[key('Denoising Albedo')]), rgb(L[key('Denoising Normal')]); G = {k.split('Combined_')[1]: k for k in L if 'Combined_' in k}; d = {}
+    half = lambda x: np.ascontiguousarray(cv2.resize(x, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)); al2, no2 = half(al), half(no)          # the screen's own light is soft, half size is plenty
     for g, k in sorted(G.items()):
-        c = clean(rgb(L[k]), al, no); d[g] = cv2.resize(c, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA) if g[0] == 'z' else c
+        d[g] = clean(half(rgb(L[k])), al2, no2) if g[0] == 'z' else clean(rgb(L[k]), al, no)
     d['alpha'] = np.clip(alpha(L[key('.Combined') or key('Combined')]), 0, 1); J = json.load(open(R + n + '.json')); d['quad'] = np.array(J['quad'], np.float32)
     for s in 'sf':
         if os.path.exists(R + f'{n}_{s}.exr'): M = layers(R + f'{n}_{s}.exr'); m = next(iter(M.values())) if 'main' not in M else M['main']; d['m' + s] = np.clip(rgb(m)[..., 0], 0, 1)

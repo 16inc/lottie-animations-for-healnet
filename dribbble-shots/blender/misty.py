@@ -79,7 +79,7 @@ for (x, y, z, w, h, d) in ((-0.95, -0.12, 0.80, .02, .030, 1.6), (-0.95, 0.10, 0
 # ---- cameras
 def look(eye, tgt, roll=0):
     e, t = Vector(eye), Vector(tgt); return Matrix.Translation(e) @ (t - e).to_track_quat('-Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(math.radians(roll), 4, 'Z')
-CAMS = {'W': ((0.02, -1.50, 0.300), (0.02, 0.06, 0.188), 58, 7.1, 1.45), 'A': ((0.66, -0.96, 0.235), (0.085, 0.02, 0.172), 46, 8.0, 1.12), 'B': ((-0.58, -0.60, 0.145), (0.10, 0.03, 0.150), 40, 4.0, 0.70)}
+CAMS = {'W': ((0.02, -1.50, 0.300), (0.02, 0.06, 0.188), 58, 7.1, 1.45), 'A': ((0.66, -0.96, 0.235), (0.085, 0.02, 0.172), 36.8, 6.4, 1.12), 'B': ((-0.58, -0.60, 0.145), (0.10, 0.03, 0.150), 40, 4.0, 0.70)}
 e, t, lens, fst, foc = CAMS[CAM]; cam = camera(lens, fst); cam.matrix_world = look(e, t); cam.data.dof.focus_distance = foc
 cycles(SPP, W, H, 0.015); sc.render.film_transparent = True; cy = sc.cycles; cy.max_bounces = 14; cy.transmission_bounces = 12; cy.glossy_bounces = 5; cy.diffuse_bounces = 3; cy.caustics_refractive = True; cy.caustics_reflective = False; cy.blur_glossy = 0.6; cy.sample_clamp_indirect = 4.0; cy.sample_clamp_direct = 0; cy.use_denoising = False; sc.render.threads_mode = 'AUTO'
 if MODE in ('beauty',):
