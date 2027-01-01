@@ -1,0 +1,11 @@
+// one trip round the loop: [arrive, world position, seconds of travel, power]
+const K = [[0, 0, 0], [3.5, 1.27, 1.75, 2.0], [5.55, 1.60, 2.05, 1.0], [6.7, 2.10, 1.15, 1.7], [8.75, 2.48, 2.05, 1.0], [10.05, 3.14, 1.3, 1.7], [10.75, 3.23, 0.7, 1.0], [12.1, 3.80, 1.35, 1.8], [13.0, 3.97, 0.9, 1.0], [15.5, 4.62, 2.5, 1.5], [16.8, 5.0, 1.3, 1.6]];
+const LEN = 17.8, io = (x, p) => { x = Math.min(1, Math.max(0, x)); return x ** p / (x ** p + (1 - x) ** p); };
+const raw = (t) => { let v = 0; for (let i = 1; i < K.length; i++) { const [a, to, d, p] = K[i]; if (t >= a - d) v = K[i - 1][1] + (to - K[i - 1][1]) * io((t - a + d) / d, p); } return v; };
+const at = (t) => { let s = 0, w = 0; for (let k = -6; k <= 6; k++) { const g = Math.exp(-k * k / 14); s += g * raw(Math.min(LEN, Math.max(0, t + k * 0.03))); w += g; } return s / w; };      // no corners where one move hands over to the next
+const ptr = (t) => { const u = 2 * Math.PI * t / LEN, h = Math.min(1, Math.max(0, 1 - (t - 1.8) / 1.1)) + Math.min(1, Math.max(0, (t - 15.9) / 1.1)), e = h * h * (3 - 2 * h), q = 2 * Math.PI * (t > 10 ? t - LEN : t) / 3.1; return [e * (0.30 - 0.17 * Math.cos(q)) + (1 - e) * 0.16 * Math.sin(u * 3), e * (0.10 + 0.34 * Math.sin(q)) + (1 - e) * 0.10 * Math.sin(u * 2 + 1)]; };
+module.exports = { url: 'http://127.0.0.1:8090/', len: LEN, at,
+  ready: async (p) => { await p.waitForFunction(() => window.waddle && window.waddle.complete, null, { timeout: 170000, polling: 500 }); await p.waitForTimeout(1200); },
+  begin: async (p) => { await p.evaluate(([x, y]) => { window.lenis.scrollTo(0, { immediate: true, force: true }); window.waddle.point(x, y); }, ptr(0)); for (let i = 0; i < 40; i++) await p.evaluate(() => window.rig.step(95)); },
+  skip: async (p, t, f) => { await p.evaluate(([a, x, y, t]) => { const w = window.waddle; w._t0 ??= w.time; w.time = w._t0 + t; window.lenis.scrollTo((a % 5) / 5 * window.lenis.limit, { immediate: true, force: true }); w.point(x, y); }, [at(t), ...ptr(t), t]); },
+  frame: async (p, t) => { await p.evaluate(([a, x, y]) => { window.lenis.scrollTo((a % 5) / 5 * window.lenis.limit, { immediate: true, force: true }); window.waddle.point(x, y); window.rig.step(1000 / 60); }, [at(t), ...ptr(t)]); } };

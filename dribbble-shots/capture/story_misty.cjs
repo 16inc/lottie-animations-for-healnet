@@ -1,0 +1,9 @@
+// where the page is at each moment: [arrive, y, seconds of travel, power]
+const K = [[0, 0, 0], [3.6, 1640, 1.1, 2.6], [5.5, 3200, 1.05, 2.6], [7.4, 4760, 1.05, 2.6], [9.45, 7740, 1.35, 2.4], [12.95, 10420, 1.65, 1.8], [15.15, 12640, 1.15, 2.0], [20.7, 16900, 4.0, 1.55]];
+const io = (x, p) => { x = Math.min(1, Math.max(0, x)); return x ** p / (x ** p + (1 - x) ** p); };
+const y = (t) => { let v = K[0][1]; for (let i = 1; i < K.length; i++) { const [a, to, d, p] = K[i]; if (t >= a - d) v = K[i - 1][1] + (to - K[i - 1][1]) * io((t - a + d) / d, p); } return v; };
+const PULL = [9.6, 10.8], STIR = [13.35, 14.15];
+module.exports = { url: 'http://127.0.0.1:8089/', len: 22.6, y,
+  ready: async (p) => { await p.waitForFunction(() => window.misty && document.querySelector('.misty[data-ready]') && window.misty.cans.every(Boolean), null, { timeout: 90000 }); await p.evaluate(() => { window.misty.stockUp && window.misty.stockUp(); }); await p.waitForFunction(() => window.misty.pantry && window.misty.pantry.ready && window.misty.chill && window.misty.chill.ready, null, { timeout: 120000, polling: 300 }).catch((e) => console.log('pantry wait', e.message.slice(0, 80))); await p.waitForTimeout(2500); },
+  begin: async (p) => { await p.evaluate(() => { const m = window.misty; m.startTime = m.time; m.hinted = false; m.glass.clearWipes(); m.glass.write(null, { x: 0, y: 0, w: 1, h: 1 }); }); },
+  frame: async (p, t) => { await p.evaluate(([v, pull, stir]) => { const m = window.misty; window.scrollTo(0, v); if (pull !== m._pull) { m._pull = pull; m.hold(pull); } if (stir) window.rig.ptr('pointermove', stir[0], stir[1]); window.rig.step(1000 / 60); }, [y(t), t >= PULL[0] && t < PULL[1], t >= STIR[0] && t < STIR[1] ? (() => { const k = (t - STIR[0]) / (STIR[1] - STIR[0]); return [1440 * (0.12 + 0.74 * k), 810 * (0.42 + 0.13 * Math.sin(k * 9))]; })() : null]); } };
