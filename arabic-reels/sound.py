@@ -1,0 +1,85 @@
+"""sound for the three Arabic reels: python3 sound.py dot|secs|night. No music bed: hits, air and real app sounds only"""
+import sys,json,subprocess,numpy as np; sys.path.insert(0,'/tmp/claude-0/s/795634908458/scratchpad/tr'); import sfx,score
+from sfx import K,W,F,X,Y,GR,SR,Track,raw,pop
+from scipy.ndimage import maximum_filter1d,uniform_filter1d
+name=sys.argv[1]; LEN=dict(dot=14.8,secs=14.9,night=15.2)[name]; T=Track([],LEN)
+def peak(f,a,z):
+    x=raw(f); z=len(x)/SR if z is None else z; y=np.abs(x[int(a*SR):int(z*SR)]).max(1); return a+float(np.argmax(uniform_filter1d(y,int(.012*SR))))/SR
+def P(t,f,lv,a=0.,z=None,at=None,**k): T.play(None,t,f,lv,peak(f,a,z) if at is None else at,a,z,**k)
+def M(t,f,lv,a=0.,z=None,at=None,**k): T.move(None,t,f,a,len(raw(f))/SR if z is None else z,peak(f,a,z) if at is None else at,lv,**k)
+def click(t,lv=-22.5,**k): P(t,K+'immersivecontrol-button-click-sound-463065.mp3',lv,**k)
+def boom(t,lv=-20,rate=1.,hi=900,z=1.6): P(t,W+'Impact, Sub, Drop.wav',lv,0,z,at=.02,rate=rate,hi=hi,fo=.9)
+def thud(t,lv=-25,rate=1.): P(t,F+'closebook',lv,rate=rate,fo=.1)
+def tap(t,i,lv=-30,**k): pop(T,None,t,i,lv,**k)
+if name=='dot':
+    from types import SimpleNamespace as N
+    H=N(hit=1.5,shadda=1.82,n=3.1,g=3.9,e=4.7,zoom=5.35,alam=5.62,spin=6.55,same=7.15,fall=8.15,work=8.95,rest=9.45,whip=10.55,b1=10.8,b2=11.15,s=11.7,zoom2=12.55)
+    M(.10,K+'swoosh-06-351021.mp3',-29,fo=.2); click(.05,-21); thud(.16,-26,.9)
+    M(1.44,X,-23,24.76,26.14,rate=1.1,fo=.3); boom(1.5,-16.5,1.); P(1.5,F+'paper_slap',-25,rate=.8); P(1.5,K+'marimba-bloop-3-188151.mp3',-24,rate=.8)
+    M(1.62,GR+', Transform, Move, Splash (9).wav',-32,rate=.9,fo=.5); click(1.82,-21); tap(1.83,12,-27)
+    for l in range(3): tap(1.58+.07*l,(6,3,9)[l],-38,pan=(.3,0,-.3)[l])
+    M(2.82,K+'simple-whoosh-02-433006.mp3',-28,fo=.25); scale=(1.,1.122,1.26,1.498)
+    for i,(t,lv) in enumerate(((3.1,-22),(3.9,-22),(4.7,-21))): P(t,K+'marimba-bloop-3-188151.mp3',lv,rate=scale[i],pan=(.3,0,-.35)[i]); P(t,K+'creatorshome-plop-333525.mp3',-26,0,.34,rate=(1,1.1,.9)[i]); P(t,F+'closebook',-30,rate=1.25,fo=.08)
+    for t in (2.90,3.30,3.58,4.26,4.52): click(t,-22)
+    for i,t in enumerate((3.12,3.24,3.52,3.80,3.88,4.06,4.58,4.66)): tap(t+.06,i+3,-37,pan=(.35,.2,-.3,.3,0,-.2,.2,-.3)[i],rate=(1,1.1,.95,1.15,1,1.2,1.05,1.1)[i])
+    M(3.62,X,-34,4.62,5.02,rate=1.1,fo=.15); M(4.42,X,-34,9.72,9.98,rate=1.,fo=.1)
+    M(5.33,X,-22,28.48,30.06,rate=1.15,fo=.5); boom(5.42,-20,.9,500)
+    click(5.66,-21.5); thud(5.84,-25,.85); M(5.74,GR+', Transform, Move, Splash (2).wav',-31,fo=.4)
+    M(6.84,K+'victorabdo-spin-232536.mp3',-25,fo=.3); P(6.90,W+'Glass Riser.wav',-33,rate=1.3,fo=.3) if False else None; boom(6.9,-22,1.25,1200,1.1); P(6.92,K+'success-340660.mp3',-30,fo=.5)
+    for t in (7.17,7.37): click(t,-22.5)
+    for i,t in enumerate((7.41,7.47,7.6)): tap(t,i+5,-38,pan=(.3,.1,-.3)[i])
+    P(8.15,F+'creak2',-36,fo=.1); M(8.5,K+'swoosh-015-383769.mp3',-29,fo=.25,pan=.2,to=.5); P(8.72,F+'paper_slap',-31,rate=.7,pan=.5); M(8.62,W+'Speed Transform.wav',-30,fo=.2)
+    boom(8.95,-17,1.05); P(8.95,K+'marimba-bloop-3-188151.mp3',-24,rate=1.);P(8.95,F+'paper_slap',-26,rate=.9)
+    for t in (9.5,9.76): click(t,-22)
+    for i,t in enumerate((9.73,9.79,9.86,10.0)): tap(t,i+2,-38,pan=(.3,.2,-.1,-.3)[i])
+    M(10.72,K+'woosh-230554.mp3',-26,fo=.25); click(10.88,-21); click(11.22,-21)
+    for i,t in enumerate((11.03,11.38,11.44,11.5)): tap(t,i+4,-37,pan=(0,.3,.1,-.2)[i])
+    M(11.5,X,-35,37.0,37.34,rate=.8,fo=.1); P(11.7,K+'marimba-bloop-3-188151.mp3',-20,rate=1.498); P(11.7,K+'creatorshome-plop-333525.mp3',-25,0,.34); boom(11.7,-23,1.3,700,1.); P(12.04,K+'creatorshome-plop-333525.mp3',-32,0,.34,rate=1.2)
+    M(12.53,X,-23,43.08,44.5,rate=1.1,fo=.5); boom(12.62,-19,.85,600,2.)
+    P(12.95,K+'marimba-bloop-2-188149.mp3',-25,rate=.8,fo=.8)
+if name=='secs':
+    M(.12,X,-27,5.98,6.76,fo=.25); thud(.28,-24,.8); boom(.26,-22,1.2,900,1.); click(.0,-22); click(.1,-22)
+    for t in (.5,1.,): P(t,W+'Countdown, Spin, Numbers (3).wav',-40,0,.3) if False else None
+    # a real second hand
+    for i in range(9): P(.5+.5*i,F+'torch1',-31 if i%2 else -35,0,.2,at=.03,rate=1.5 if i%2 else 1.25,fo=.05)
+    M(1.55,K+'quick-double-swish-sfx-230502.mp3',-28,fo=.2); boom(1.5,-20,1.1,1000,1.); click(1.56,-21.5); click(1.72,-21.5)
+    M(2.62,K+'swoosh-010-352856.mp3',-26,fo=.25); P(2.78,F+'closebook',-23,rate=.9); boom(2.8,-21,1.2,900,.9); click(2.6,-21.5); P(2.5,F+'torch3',-24,.2,.6,at=.27)
+    M(3.62,K+'swoosh-014-383768.mp3',-26,fo=.25); P(3.78,F+'closebook',-22,rate=.8); boom(3.8,-20,1.05,900,.9); click(3.6,-21.5); P(3.5,F+'torch3',-24,.2,.6,at=.27)
+    for i,t in enumerate((1.9,1.97,2.05,2.78,2.85,3.78,3.84,3.9)): tap(t,i+3,-38,pan=(.3,0,-.3,.3,-.2,.2,0,-.3)[i])
+    M(4.66,X,-23,24.76,26.14,rate=1.3,fo=.4); P(4.7,F+'torch3',-20,.2,.6,at=.27); boom(4.7,-20,1.,700,1.4)
+    click(5.05,-21.5); click(5.5,-21.5); click(5.7,-21.5)
+    for i,t in enumerate((5.25,5.33,5.72,5.9,5.96)): tap(t,i+6,-38,pan=(.2,-.2,.3,-.1,-.3)[i])
+    P(5.86,K+'soft-ui-pop-light-minimal-click-451232.mp3',-30,0,.3); M(6.15,GR+', Transform, Move, Splash (52).wav',-33,rate=1.1,fo=.5); P(6.66,K+'ui-pop-sound-316482.mp3',-32,0,.3)
+    M(7.38,X,-22,28.48,30.06,rate=1.1,fo=.7); boom(7.42,-20,.85,500,2.); M(7.72,GR+' combo 2 — wyx.motion.mp3',-33,.3,3.0,rate=.9,fo=1.0)
+    for i,(t,lv) in enumerate(((7.99,-22),(8.49,-22),(8.74,-22))): click(t+.1,lv+1); P(t+.2,F+'closebook',-25,rate=(.8,1.,.9)[i])
+    boom(8.15,-20,1.1,800,1.2); M(8.0,K+'swoosh-2-359826.mp3',-28,fo=.3); M(8.5,X,-34,9.72,9.98,fo=.1); M(8.75,X,-34,4.62,5.02,fo=.1)
+    for i,t in enumerate((8.5,8.58,8.66,9.3,9.38,9.44)): tap(t,i+1,-37,pan=(.3,0,-.3,.2,0,-.2)[i])
+    P(8.95,K+'success-340660.mp3',-33,fo=.6) if False else None
+    M(10.95,K+'simple-whoosh-382724.mp3',-25,fo=.35); water=K+'flowing-water-sound-effect-418728.mp3'; P(11.0,water,-31,.5,4.4,at=.6,fi=.35,fo=1.3,lo=250,pan=-.35,to=.3)
+    M(11.15,GR+' combo — wyx.motion.mp3',-35,.3,1.7,rate=.8,fo=.7); notes=(1.,1.122,1.26,1.498,1.682,2.)
+    for i in range(8): P(11.55+i*.235,K+'marimba-bloop-2-188149.mp3',-31+i*.3,0,.7,rate=(.75,.841,.944,1.,1.122,1.26,1.498,1.498)[i],pan=-.45+i*.12,fo=.3)
+    P(13.55,K+'marimba-bloop-3-188151.mp3',-25,rate=.749,fo=.5); P(13.55,K+'bubble-254777.mp3',-34,0,.4,rate=.8)
+if name=='night':
+    A='app/'; M(.1,K+'swoosh-014-383768 (2).mp3',-33,fo=.25,rate=.85); thud(.18,-27,.7); boom(.18,-25,.8,400,1.4)
+    for t in (0.0,.98): P(t+.02,F+'torch1',-33,0,.2,at=.03,rate=1.3,fo=.05)
+    P(.52,F+'torch1',-38,0,.2,at=.03,rate=1.1,fo=.05); P(.5,W+'Power Up (1 sec).wav',-36,fo=.3); click(.04,-22)
+    M(1.2,K+'whoosh-arrow-start-243483.mp3',-28,fo=.25); M(1.42,GR+', Transform, Move, Splash (30).wav',-35,0,1.4,rate=1.,fo=.4); P(1.69,K+'soft-ui-pop-light-minimal-click-451232.mp3',-27,0,.3); thud(1.35,-29,1.1)
+    M(1.92,X,-27,5.98,6.76,rate=1.1,fo=.25); P(2.02,A+'message-pop.mp3',-22); 
+    M(2.5,X,-24,4.62,5.02,rate=.9,fo=.2); boom(2.62,-20,1.1,900,1.1); click(2.55,-21); boom(2.95,-21,1.25,900,1.); click(2.88,-21); M(2.84,K+'swoosh-015-383769.mp3',-31,fo=.2); M(2.95,K+'simple-whoosh-02-433006.mp3',-33,fo=.25,rate=.8)
+    for i,t in enumerate((2.72,2.8,3.05,3.14)): tap(t,i+6,-37,pan=(.3,0,-.3,.2)[i])
+    for i in range(3): P(3.60+.10*i,K+'bubble_pop_1-476367.mp3',-34,0,.1,rate=(.8,.9,1.)[i],pan=(.25,0,-.25)[i])
+    M(3.95,X,-31,9.72,9.98,rate=.9,fo=.1)
+    times=(4.05,4.38,4.72,5.08,5.40,5.62,5.80,5.96,6.10,6.22,6.52)
+    for i,t in enumerate(times): last=i==10; P(t+.02,A+('message-pop.mp3' if i%3 else 'message.mp3') if not last else A+'incoming-call.mp3',-23.5 if not last else -22,0,None if not last else 1.5,at=.02 if last else None,pan=(.25,-.25,.2,-.1,.3,-.3,.15,-.2,.25,-.25,0)[i],**({} if not last else dict(fo=.35))); click(t+.03,-25-.2*i); tap(t+.05,i+2,-34,rate=1+.04*i,pan=(.25,-.25,.2,-.1,.3,-.3,.15,-.2,.25,-.25,0)[i])
+    M(5.45,GR+', Transform, Move, Splash  (71).wav',-36,fo=.5); M(6.98,X,-23,24.76,26.14,rate=1.25,fo=.35); boom(7.1,-18,1.,1000,1.2); click(7.03,-20.5); boom(7.37,-18,1.1,1000,1.3); click(7.3,-20.5); P(7.1,F+'paper_slap',-28,rate=.9); P(7.37,F+'paper_slap',-27,rate=.8)
+    for i in range(8): t=8.0+i*.055; P(t+.30,F+'closebook',-27,rate=.95+.05*i,pan=(.4,-.4,.3,-.3,.4,-.4,.2,-.2)[i],fo=.08)
+    M(8.1,K+'universfield-swoosh-023-454830.mp3',-27,fo=.3) if False else M(8.1,K+'swoosh-sound-effect-for-fight-scenes-or-transitions-2-149890.mp3',-27,fo=.3); M(8.35,W+'Granular Combo (35).wav',-34,0,1.2,fo=.4); P(8.5,A+'join-call.mp3',-21)
+    for i,t in enumerate((8.55,8.8,9.0,9.15,9.35,9.5,9.65,9.8,9.95,10.05)): tap(t,i,-33,rate=(1,1.2,.9,1.3,1.1,.95,1.25,1.05,1.15,1.)[i],pan=(-.4,-.4,.4,.4,.3,-.4,.35,.3,-.4,-.4)[i])
+    M(10.2,K+'swoosh-06-351021.mp3',-26,fo=.25); M(10.25,K+'victorabdo-spin-232536.mp3',-32,fo=.2); P(10.42,F+'closebook',-24,rate=.9); boom(10.42,-22,1.2,800,1.)
+    for t in (10.5,10.7,11.0,11.2): click(t,-21.5)
+    for i,t in enumerate((10.72,10.85,11.25,11.33)): tap(t,i+3,-38,pan=(.3,-.3,.3,-.2)[i])
+    M(12.4,K+'woosh-230554.mp3',-28,fo=.25); boom(12.89,-20,.9,700,1.5); P(12.89,K+'rope-creak-01-sound-effect-340131.mp3',-33,0,.9,fo=.3); P(12.89,K+'creatorshome-plop-333525.mp3',-25,0,.34,rate=.8); click(13.0,-22); P(13.1,K+'marimba-bloop-3-188151.mp3',-22,rate=.749,fo=.5); P(13.28,K+'marimba-bloop-3-188151.mp3',-24,rate=1.122,fo=.5)
+S=T.MIX; g=10**((-14.5-score.lufs(S))/20); S=S*g; n=int(.003*SR); env=np.maximum(1,np.abs(S).max(1)/.80); S=S/np.maximum(env,uniform_filter1d(maximum_filter1d(env,2*n+1),2*n+1))[:,None]
+score.save(S.astype(np.float32),f'/tmp/claude-0/s/795634908458/scratchpad/ar/mix/{name}.wav'); print(name,'sounds',len(T.log),'moves',len(sfx.USED),'loudness',round(score.lufs(S),1),'peak',round(20*np.log10(np.abs(S).max()),1)); json.dump(sorted(T.log),open(f'/tmp/claude-0/s/795634908458/scratchpad/ar/mix/{name}.json','w'))
+if '-v' in sys.argv:
+    y=np.abs(S).max(1); w=int(.1*SR); print(' '.join(f'{i*.1:.1f}:{20*np.log10(y[i*w:(i+1)*w].max()+1e-6):.0f}' for i in range(len(y)//w)))

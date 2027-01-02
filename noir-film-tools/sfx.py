@@ -1,9 +1,9 @@
 """The sound design. Every move and hit gets its own sound, from the Kenyset and Rensei packs and real public-domain recordings (foley/). Times are inside each shot; the cut decides where they land."""
-import subprocess,numpy as np; from scipy.signal import butter,sosfilt
-SR=48000; SD='/home/user/lottie-animations-for-healnet/cubbly-film/sounds/'; FO='/tmp/claude-0/s/795634908458/scratchpad/tr/foley/'
+import subprocess,json,glob,numpy as np; from scipy.signal import butter,sosfilt
+SR=48000; SD='/home/user/lottie-animations-for-healnet/cubbly-film/sounds/'; FO='/tmp/claude-0/s/795634908458/scratchpad/tr/foley/'; GM='/tmp/claude-0/s/795634908458/scratchpad/tr/foot/a/'
 K,W,F='ken/','rensei/','foley/'; X,Y,GR=W+'wyx_sfxpack0.3.mp3',W+'SaaS Sfx Audio all  01 mp3.mp3',W+'Granular'; RAW={}; USED=[]
 def raw(f):
-    if f not in RAW: x=np.frombuffer(subprocess.run(['ffmpeg','-v','quiet','-i',(FO+f[6:]+'.mp3') if f.startswith(F) else SD+f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2); assert len(x),f; RAW[f]=x
+    if f not in RAW: x=np.frombuffer(subprocess.run(['ffmpeg','-v','quiet','-i',(FO+f[6:]+'.mp3') if f.startswith(F) else glob.glob(GM+f[5:]+'*.wav')[0] if f.startswith('game/') else SD+f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2); assert len(x),f; RAW[f]=x
     return RAW[f]
 def loud(x): y=sosfilt(butter(2,55,'hp',fs=SR,output='sos'),x,0); y=y+.6*sosfilt(butter(1,1500,'hp',fs=SR,output='sos'),y,0); w=int(.3*SR); c=np.cumsum(np.pad((y**2).mean(1),(w,w))); return float(np.sqrt(np.max(c[w:]-c[:-w])/w)+1e-9)
 class Track:
@@ -96,10 +96,53 @@ def room(s):
     P('live',.05,F+'torch1',-31,.03,0,.25,rate=.8); P('live',.05,W+'Glitch, Flicker, Text (52).wav',-36,.10,0,.45,lo=900,fo=.2); P('live',.30,W+'Power Up (1 sec).wav',-32,.28,0,1.3,fo=.5); M('live',.25,K+'victorabdo-spin-232536.mp3',.0,.35,.08,-40)
     for t0 in (.6,2.4):
         for i in range(5): pop(s,'live',t0+(0,.16,.29,.47,.62)[i],(6,3,11,9,8)[i],-35-i*.6,rate=(1,1.12,1.25,1.06,1.34)[i],pan=(-.3,.1,.35,-.1,.25)[i])
+    # the game comes up on her screen, over her shoulder and in
+    M('live',3.2,W+'Granular, Button, Select (2).wav',0,.37,.08,-36,pan=.2,rate=.8); P('live',3.08,K+'immersivecontrol-button-click-sound-463065.mp3',-33,.028,0,.3,pan=.1)
+    M('live',4.2,K+'simple-whoosh-382724 (1).mp3',0,.5,.16,-27,rate=.55,pan=-.5,to=.3); M('live',4.55,GR+', Transform, Move, Splash  (38).wav',.1,1.7,.36,-30,rate=.85,fo=.7); P('live',4.62,W+'Impact, Sub, Drop.wav',-30,.02,0,1.8,fo=1.3,hi=480)
+def game(s):
+    """the real game. its own sounds (steps, pan, whisk, sofa, fish, the 10k moment) stay exactly where they happen; every move has its own air"""
+    C=json.load(open('/tmp/claude-0/s/795634908458/scratchpad/tr/plan.json'))['clips']; P=lambda t,f,lv,*a,**k: s.play('game',t,f,lv,*a,**k); M=lambda t,f,a,z,at,lv,**k: s.move('game',t,f,a,z,at,lv,**k)
+    if s.when('game',0) is None: return
+    def own(i,a,z,lv,**k): c=C[i]; P(c['t']+a-c['in'],'game/'+c['f'],lv,a,a,z,**{**dict(fi=.05,fo=.12),**k})
+    T=[c['t'] for c in C]; name=[c['f'] for c in C]; n=lambda k,j=0: [i for i,x in enumerate(name) if x==k][j]
+    # the first night: keys, and a long way back
+    P(.15,'game/01',-36,.4,.4,3.6,fi=.2,fo=.6,lo=500); M(1.9,GR+', Transform, Move, Splash (30).wav',0,1.95,.3,-40,rate=.62,fi=.5,fo=.9,pan=-.3,to=.3,hi=3200)
+    # three times the glass finds something
+    for (i,a,slide,grow) in ((n('04'),-1,('glass2',1.28,.85,1.75,1.1),(X,39.8,41.05,40.42,-28,.95)),(n('04',1),1,('glass3',.64,.45,1.3,.9),(W+'Countdown, Spin, Numbers (3).wav',0,.66,.57,-33,.8)),(n('02'),1,('glass1',1.34,.95,1.8,1.05),(X,28.4,30.0,29.0,-29,1.))):
+        t=T[i]; f,at,x,z,r=slide; P(t-1.02,F+f,-33,at,x,z,rate=r,pan=-.55*a,to=0,fo=.25); P(t-.80,F+'glass4',-33,.46,.42,.9,rate=r*.95,fo=.3); f,x,z,at,lv,r=grow; M(t-.10,f,x,z,at,lv,rate=r,fo=.25); P(t-.02,W+'Impact, Sub, Drop.wav',-30,.02,0,1.5,fo=1.,hi=460); pop(s,'game',t-.55,(6,3,9)[(i>5)+(i>20)],-38,pan=.1,rate=.9)
+    # through, sideways, through: nothing twice
+    AIR=dict(push=[(X,0,.7,.43,-29,.9),(X,11.0,11.89,11.33,-30,.85),(X,6.0,6.8,6.55,-29,.8),(X,3.0,3.79,3.56,-29,.9),(Y,3.48,4.2,3.69,-30,.85),(GR+', Transform, Move, Splash  (71).wav',.1,1.0,.37,-28,.9),(X,16.0,16.72,16.6,-29,.9),(GR+', Transform, Move, Splash, Warps — wyx.motion.mp3',0,1.3,.1,-29,1.)],
+             whip=[(K+'quick-double-swish-sfx-230502.mp3',0,.9,None,-29,.9),(X,4.55,5.0,4.78,-29,.85),(X,35.05,35.44,35.26,-29,.8),(X,14.65,15.03,14.85,-29,.85),(K+'glitch-fx-transitions-8-311809.mp3',0,.9,.23,-31,.8),(GR+', Transform, Move, Splash (9).wav',0,.54,.02,-31,.8),(K+'swoosh-014-383768 (2).mp3',0,.9,.29,-28,1.),(Y,4.4,5.41,4.78,-29,1.),(X,36.95,37.36,37.18,-30,.8)])
+    for i,c in enumerate(C):
+        w=c['way'][:4]; a=AIR.get(w)
+        if not a: continue
+        f,x,z,at,lv,r=a.pop(0)
+        if at is None: e=raw(f).mean(1)[:int(z*SR)]; q=SR//50; e=(e[:len(e)//q*q].reshape(-1,q)**2).mean(1); at=(int(np.argmax(e))+.5)/50
+        d={'whipl':(.6,-.6),'whipr':(-.6,.6)}.get(c['way'],(0,0)); M(T[i]-(.02 if w=='push' else .01),f,x,z,at,lv,rate=r,pan=d[0],to=d[1],fo=.2)
+        if w=='push': P(T[i],W+'Impact, Sub, Drop.wav',-34,.02,0,.9,fo=.7,hi=380)
+    # the street changes under her feet, she does not miss a step
+    for k,i in enumerate((n('05b'),n('05c'),n('07a'),n('07c'))): P(T[i]-.30,K+('bubble-254777.mp3','bubble_pop_1-476367.mp3','creatorshome-plop-333525.mp3','bubble-254777.mp3')[k],-33,(.14,.05,.07,.14)[k],(.05,0,0,.05)[k],(.28,.3,.34,.28)[k],rate=(.8,.9,.7,.6)[k])
+    for f,x in (('05a',2.2),('05b',4.0),('05c',5.2),('06a',3.0),('06b',3.2)): c=C[n(f)]; own(n(f),x-(.3 if f in('05b','05c') else 0),x+c['len'],-36,lo=350,pan=0)
+    own(n('08a'),1.1,2.3,-40,lo=300); own(n('08b'),1.6,2.8,-40,lo=300)
+    # the sofa lands, she loves it
+    i=n('08c'); own(i,4.33,5.2,-24); P(T[i]+1.2,F+'notebook',-32,1.40,1.33,1.85,rate=.6); [pop(s,'game',T[i]+1.8+d,j,-34-k,rate=(1,1.12,1.25)[k],pan=(-.3,.1,.3)[k]) for k,(d,j) in enumerate(((0,6),(.13,3),(.27,11)))]
+    # the kitchen
+    own(n('07b'),2.1,3.2,-29); own(n('07a'),2.3,4.1,-28); own(n('07c'),3.8,5.05,-28)
+    own(n('09a'),2.56,3.45,-31); i=n('09a'); P(T[i]+.95,K+'soft-ui-pop-light-minimal-click-451232.mp3',-33,.08,0,.3)
+    i=n('10'); own(i,10.2,11.25,-25); P(T[i]+.86,K+'creatorshome-plop-333525.mp3',-30,.07,0,.34,rate=.8)
+    i=n('14'); [pop(s,'game',T[i]+.6+d,j,-34-k*.5,rate=(1,1.1,1.2,1.33)[k],pan=(-.35,.3,-.1,.2)[k]) for k,(d,j) in enumerate(((0,9),(.15,6),(.3,3),(.6,11)))]
+    # the town lights up
+    i=n('04',1); r=np.random.default_rng(4); [pop(s,'game',T[i]+.3+k*.15,(3,6,11,0,9,2)[k%6],-39,rate=float(.9+.05*(k%8)),pan=float(r.uniform(-.6,.6))) for k in range(13)]
+    own(n('12b'),4.5,6.3,-37)
+    # the film on the screen changes
+    i=n('12a'); P(T[i]+.60,W+'Glitch, Flicker, Text (2).wav',-35,.44,.40,.62,lo=900); P(T[i]+.60,F+'torch4',-36,.5,.42,.7,rate=.8); M(T[i+1]-.50,K+'whoosh-arrow-start-243483.mp3',.001,.5,.14,-31,rate=.45,hi=6000,fo=.3)
+    # live
+    i=n('02'); P(T[i]+.05,W+'Power Up (1 sec).wav',-32,.28,0,1.3,rate=.9,fo=.5); [pop(s,'game',T[i]+.2+d,j,-35,rate=(1,1.12,1.25,1.06,1.34,1.4)[k],pan=(-.3,.1,.35,-.1,.25,0)[k]) for k,(d,j) in enumerate(((0,6),(.25,3),(.4,11),(.7,9),(.9,8),(1.15,3)))]
+    own(n('15'),1.9,4.7,-22,fi=.02,fo=.3)
 def out(s):
     P=s.play; M=s.move
-    M('wide',.55,GR+' combo — wyx.motion.mp3',.3,1.7,1.0,-30,rate=.9,fo=.6)
-    for i in range(5): pop(s,'wide',.1+(0,.13,.3,.42,.6)[i],(3,6,9,11,8)[i],-36,rate=(1.1,1.2,1,1.3,1.15)[i],pan=(.3,-.2,.1,-.35,.3)[i])
+    P('wide',.02,'game/15',-27,4.72,4.72,6.9,fi=.02,fo=1.2); M('wide',.75,GR+' combo — wyx.motion.mp3',.3,1.7,1.0,-29,rate=.8,fo=.6); P('wide',.15,F+'glass4',-38,.38,.34,.9,rate=.7)
+    for i in range(5): pop(s,'wide',2.45+(0,.13,.3,.42,.6)[i],(3,6,9,11,8)[i],-36,rate=(1.1,1.2,1,1.3,1.15)[i],pan=(.3,-.2,.1,-.35,.3)[i])
     M('out',1.0,GR+' combo 2 — wyx.motion.mp3',.3,3.2,.96,-29,rate=.8,fo=1.0); P('out',2.55,K+'bubble-254777.mp3',-36,.14,.05,.28,rate=.75); P('out',3.5,F+'thickpaper',-43,1.0,.5,1.6,hi=3000,fo=.4); P('out',3.62,F+'squeak3',-45,.61,.55,.72,rate=1.2,fo=.06)
     for i,t in enumerate((1.7,2.2,3.0,3.9,4.7)): pop(s,'out',t,(6,3,11,6,3)[i],-42,rate=(1.,1.1,.95,1.2,1.05)[i],pan=(.1,-.2,.2,-.1,.25)[i])
     M('out',5.85,X,8.0,9.0,8.4,-41,rate=.9) if False else None
