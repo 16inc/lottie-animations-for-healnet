@@ -2,7 +2,7 @@
 import sys,json,subprocess,numpy as np; sys.path.insert(0,'/tmp/claude-0/s/795634908458/scratchpad/tr'); import sfx,score
 from sfx import K,W,F,X,Y,GR,SR,Track,raw,pop
 from scipy.ndimage import maximum_filter1d,uniform_filter1d
-name=sys.argv[1]; LEN=dict(dot=14.8,secs=14.9,night=15.2)[name]; T=Track([],LEN)
+name=sys.argv[1]; LEN=dict(dot=13.1,secs=14.9,night=15.2)[name]; T=Track([],LEN)
 def peak(f,a,z):
     x=raw(f); z=len(x)/SR if z is None else z; y=np.abs(x[int(a*SR):int(z*SR)]).max(1); return a+float(np.argmax(uniform_filter1d(y,int(.012*SR))))/SR
 def P(t,f,lv,a=0.,z=None,at=None,**k): T.play(None,t,f,lv,peak(f,a,z) if at is None else at,a,z,**k)
@@ -35,8 +35,7 @@ if name=='dot':
     M(10.72,K+'woosh-230554.mp3',-26,fo=.25); click(10.88,-21); click(11.22,-21)
     for i,t in enumerate((11.03,11.38,11.44,11.5)): tap(t,i+4,-37,pan=(0,.3,.1,-.2)[i])
     M(11.5,X,-35,37.0,37.34,rate=.8,fo=.1); P(11.7,K+'marimba-bloop-3-188151.mp3',-20,rate=1.498); P(11.7,K+'creatorshome-plop-333525.mp3',-25,0,.34); boom(11.7,-23,1.3,700,1.); P(12.04,K+'creatorshome-plop-333525.mp3',-32,0,.34,rate=1.2)
-    M(12.53,X,-23,43.08,44.5,rate=1.1,fo=.5); boom(12.62,-19,.85,600,2.)
-    P(12.95,K+'marimba-bloop-2-188149.mp3',-25,rate=.8,fo=.8)
+    M(12.53,X,-23,43.08,43.7,rate=1.1,fo=.25); boom(12.62,-19,1.,600,.5)
 if name=='secs':
     M(.12,X,-27,5.98,6.76,fo=.25); thud(.28,-24,.8); boom(.26,-22,1.2,900,1.); click(.0,-22); click(.1,-22)
     for t in (.5,1.,): P(t,W+'Countdown, Spin, Numbers (3).wav',-40,0,.3) if False else None
@@ -55,6 +54,7 @@ if name=='secs':
     boom(8.15,-20,1.1,800,1.2); M(8.0,K+'swoosh-2-359826.mp3',-28,fo=.3); M(8.5,X,-34,9.72,9.98,fo=.1); M(8.75,X,-34,4.62,5.02,fo=.1)
     for i,t in enumerate((8.5,8.58,8.66,9.3,9.38,9.44)): tap(t,i+1,-37,pan=(.3,0,-.3,.2,0,-.2)[i])
     P(8.95,K+'success-340660.mp3',-33,fo=.6) if False else None
+    M(9.35,K+'whoosh-arrow-start-243483.mp3',-32,fo=.5,rate=.7,pan=.5,to=-.5); M(9.9,X,-38,19.54,20.62,rate=.8,fo=.5)
     M(10.95,K+'simple-whoosh-382724.mp3',-25,fo=.35); water=K+'flowing-water-sound-effect-418728.mp3'; P(11.0,water,-31,.5,4.4,at=.6,fi=.35,fo=1.3,lo=250,pan=-.35,to=.3)
     M(11.15,GR+' combo — wyx.motion.mp3',-35,.3,1.7,rate=.8,fo=.7); notes=(1.,1.122,1.26,1.498,1.682,2.)
     for i in range(8): P(11.55+i*.235,K+'marimba-bloop-2-188149.mp3',-31+i*.3,0,.7,rate=(.75,.841,.944,1.,1.122,1.26,1.498,1.498)[i],pan=-.45+i*.12,fo=.3)
